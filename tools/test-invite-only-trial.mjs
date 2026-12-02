@@ -11,6 +11,7 @@ const fixture = {
   phone: "5550100",
   utm_campaign: "isolated-fixture",
   unexpected_fixture: "not-an-approved-field",
+  password: "synthetic-field-must-be-dropped",
   webhook_url: "https://example.invalid/not-a-public-lead-field",
   thank_you_path: "/retired",
   page_url: "https://example.invalid/demo?private=fixture#sample"
@@ -19,7 +20,7 @@ const fixture = {
 async function loadFixtureModule(path, exports, env = {}) {
   const source = stripTypeScriptTypes(await read(path))
     .replace(/^import .*?;\s*$/gm, "")
-    .replace(/^export (async function|function) /gm, "$1 ");
+    .replace(/^export (async function|function|const) /gm, "$1 ");
   return vm.runInNewContext(source + `\n({ ${exports.join(", ")} });`, { URL, console, ...env });
 }
 
@@ -45,16 +46,27 @@ test("generic intake drops unapproved and non-string fields before the audit/not
   const selector = await loadFixtureModule("lib/server/public-lead-payload.ts",
     ["selectPublicLeadPayload", "isRetiredTrialSource"]);
   let audit, notification;
+  let persistenceFails = false;
+  let workspaceMissing = false;
   const db = { from: (table) => {
     if (table === "tenants") return { select: () => ({
       eq: () => ({ maybeSingle: async () => ({ data: { id: "fixture-tenant" } }) })
     }) };
+    if (table === "workspaces") {
+      const query = { eq: () => query, maybeSingle: async () => ({ data: workspaceMissing ? null : { id: "fixture-workspace" } }) };
+      return { select: () => query };
+    }
+    if (table === "contacts") {
+      const query = { eq: () => query, ilike: () => query, maybeSingle: async () => ({ data: null }) };
+      return { select: () => query, insert: () => ({ select: () => ({ single: async () => persistenceFails
+        ? { data: null, error: { code: "fixture" } } : { data: { id: "fixture-contact" } } }) }) };
+    }
     assert.equal(table, "audit_logs");
     return { insert: async (data) => { audit = data; } };
   } };
   const { POST } = await loadFixtureModule("app/api/leads/route.ts", ["POST"], {
     ...selector, NextResponse: response, walkthroughFormSource: "Public walkthrough",
-    createAdminClient: () => db, inquiryWorkspaceId: () => undefined,
+    createAdminClient: () => db, inquiryWorkspaceId: () => "fixture-workspace", inquiryWorkspaceType: "agency",
     notifyLead: async (payload) => { notification = payload; return []; }
   });
   const result = await POST({ json: async () => ({ ...fixture, website: "", company: { unexpected: true } }) });
@@ -71,6 +83,19 @@ test("generic intake drops unapproved and non-string fields before the audit/not
   assert.equal(filtered.status, 200);
   assert.equal(audit, undefined);
   assert.equal(notification, undefined);
+  workspaceMissing = true;
+  const skipped = await POST({ json: async () => fixture });
+  assert.equal(skipped.status, 503);
+  assert.equal(skipped.body.success, false);
+  assert.equal(notification, undefined);
+  workspaceMissing = false;
+  persistenceFails = true;
+  const failed = await POST({ json: async () => fixture });
+  assert.equal(failed.status, 503);
+  assert.equal(failed.body.success, false);
+  assert.equal(failed.body.redirect, undefined);
+  assert.equal(notification, undefined);
+  audit = undefined;
   const retired = await POST({ json: async () => ({ ...fixture, source: "Free Trial Signup" }) });
   assert.equal(retired.status, 410);
   assert.equal(audit, undefined);
@@ -101,4 +126,37 @@ test("walkthrough route acknowledges only accepted persistence, with same receip
   unavailable = true;
   const failed = await POST(request);
   assert.deepEqual([failed.status, failed.body.accepted, failed.body.receipt_id], [503, false, undefined]);
+});
+
+
+test("public trial and demo entry points render without backend auth configuration", async () => {
+  let authCalls = 0;
+  const { middleware } = await loadFixtureModule("middleware.ts", ["middleware"], {
+    NextResponse: { next: () => ({ status: 200 }), redirect: url => ({ status: 307, url: url.pathname }) },
+    digital360WalkthroughCampaign: "fixture-campaign",
+    process: { env: {} },
+    createServerClient: () => { authCalls++; throw new Error("fixture: auth config unavailable"); }
+  });
+  for (const pathname of ["/signup", "/signup/thank-you", "/demo", "/api/walkthroughs"]) {
+    assert.equal((await middleware({ nextUrl: { pathname } })).status, 200);
+  }
+  assert.equal(authCalls, 0);
+  await assert.rejects(middleware({ nextUrl: { pathname: "/crm/inquiries" } }));
+  assert.equal(authCalls, 1);
+});
+
+
+test("protected workspace routes still redirect unauthenticated visitors to sign-in", async () => {
+  const { middleware } = await loadFixtureModule("middleware.ts", ["middleware"], {
+    NextResponse: { next: () => ({ status: 200 }), redirect: url => ({ status: 307, url }) },
+    digital360WalkthroughCampaign: "fixture-campaign", process: { env: {} },
+    createServerClient: () => ({ auth: { getUser: async () => ({ data: { user: null } }) } })
+  });
+  const result = await middleware({
+    nextUrl: { pathname: "/crm/inquiries", searchParams: new URLSearchParams(),
+      clone: () => new URL("https://example.invalid/crm/inquiries") }
+  });
+  assert.equal(result.status, 307);
+  assert.equal(result.url.pathname, "/login");
+  assert.equal(result.url.searchParams.get("next"), "/crm/inquiries");
 });

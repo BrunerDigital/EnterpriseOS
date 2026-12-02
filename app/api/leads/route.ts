@@ -44,37 +44,40 @@ export async function POST(request: Request) {
 
   try {
     const admin = createAdminClient();
-    const { data: tenant } = await admin.from("tenants").select("id").eq("slug", "brunerdigital").maybeSingle();
+    const { data: tenant, error: tenantError } = await admin.from("tenants").select("id").eq("slug", "brunerdigital").maybeSingle();
 
+    if (tenantError) throw new Error("Tenant lookup failed");
     if (tenant) {
       tenantId = tenant.id;
       const workspaceId = inquiryWorkspaceId();
-      const { data: workspace } = workspaceId ? await admin
+      const { data: workspace, error: workspaceError } = workspaceId ? await admin
         .from("workspaces")
         .select("id")
         .eq("id", workspaceId)
         .eq("tenant_id", tenant.id)
         .eq("type", inquiryWorkspaceType)
         .eq("agency_admin_only", true)
-        .maybeSingle() : { data: null };
+        .maybeSingle() : { data: null, error: null };
 
+      if (workspaceError) throw new Error("Workspace lookup failed");
       if (workspace) {
         const companyName = cleanString(payload.company);
         const personName = splitName(cleanString(payload.name) || cleanString(payload.email)?.split("@")[0] || "Digital360 Lead");
         let companyId: string | undefined;
 
         if (companyName) {
-          const { data: existingCompany } = await admin
+          const { data: existingCompany, error: companyLookupError } = await admin
             .from("companies")
             .select("id")
             .eq("workspace_id", workspace.id)
             .ilike("name", companyName)
             .maybeSingle();
 
+          if (companyLookupError) throw new Error("Company lookup failed");
           if (existingCompany) {
             companyId = existingCompany.id;
           } else {
-            const { data: insertedCompany } = await admin
+            const { data: insertedCompany, error: companyInsertError } = await admin
               .from("companies")
               .insert({
                 workspace_id: workspace.id,
@@ -83,7 +86,8 @@ export async function POST(request: Request) {
               .select("id")
               .single();
 
-            companyId = insertedCompany?.id;
+            if (companyInsertError || !insertedCompany?.id) throw new Error("Company persistence failed");
+            companyId = insertedCompany.id;
           }
         }
 
@@ -102,17 +106,18 @@ export async function POST(request: Request) {
           })
         ) as Json;
 
-        const { data: existingContact } = await admin
+        const { data: existingContact, error: contactLookupError } = await admin
           .from("contacts")
           .select("id")
           .eq("workspace_id", workspace.id)
           .ilike("email", payload.email)
           .maybeSingle();
 
+        if (contactLookupError) throw new Error("Contact lookup failed");
         if (existingContact) {
           crmResult = { status: "linked", contactId: existingContact.id };
         } else {
-          const { data: insertedContact } = await admin
+          const { data: insertedContact, error: contactInsertError } = await admin
             .from("contacts")
             .insert({
               workspace_id: workspace.id,
@@ -129,7 +134,8 @@ export async function POST(request: Request) {
             .select("id")
             .single();
 
-          crmResult = { status: "created", contactId: insertedContact?.id, companyId };
+          if (contactInsertError || !insertedContact?.id) throw new Error("Contact persistence failed");
+          crmResult = { status: "created", contactId: insertedContact.id, companyId };
         }
       }
 
@@ -153,6 +159,10 @@ export async function POST(request: Request) {
     }
   } catch {
     console.error("Digital360 lead audit write failed");
+  }
+
+  if (!crmResult.contactId) {
+    return NextResponse.json({ success: false, message: "Requests are temporarily unavailable. Please try again or contact BrunerDigital." }, { status: 503 });
   }
 
   notificationResults = await notifyLead(payload, tenantId);
