@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Building2, Menu, X } from "lucide-react";
+import { Building2, ChevronDown, FolderClosed, FolderOpen, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BrunerLogo } from "@/components/app/bruner-logo";
@@ -54,7 +54,10 @@ function WorkspaceLinks({
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    navRef.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+    const activeLink = navRef.current?.querySelector("[aria-current]");
+    const folder = activeLink?.closest("details");
+    if (folder) folder.open = true;
+    activeLink?.scrollIntoView({ block: "nearest" });
   }, [pathname]);
 
   return (
@@ -63,9 +66,16 @@ function WorkspaceLinks({
         const groupItems = items.filter(item => item.group === group);
         if (!groupItems.length) return null;
         return (
-          <div key={group} className="mt-3 first:mt-1">
-            <div className="px-3 pb-1.5 text-xs font-semibold tracking-wide text-muted-foreground">{group}</div>
-            <ul className="space-y-0.5">
+          <details key={group} open className="d360-folder group mt-2 rounded-xl border border-white/10 first:mt-1">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-xs font-semibold text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
+              <span className="d360-folder-icon text-sky-300" aria-hidden="true">
+                <FolderClosed className="size-4 group-open:hidden" />
+                <FolderOpen className="hidden size-4 group-open:block" />
+              </span>
+              <span className="flex-1">{group}</span>
+              <ChevronDown className="size-4 text-slate-400 group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <ul className="space-y-0.5 px-1.5 pb-1.5">
               {groupItems.map(({ href, label, icon: Icon }) => (
                 <li key={href}>
                   <Link
@@ -80,7 +90,7 @@ function WorkspaceLinks({
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         );
       })}
     </nav>

@@ -37,7 +37,7 @@ export function Dashboard() {
 
       <section className="d360-kpi-grid grid gap-layout" aria-label="Key metrics">
         {dashboardKpis.map((kpi) => (
-          <Card key={kpi.label} className="relative overflow-hidden">
+          <Card key={kpi.label} className="d360-edge relative overflow-hidden">
             <div className="absolute inset-x-0 top-0 h-px bg-[image:var(--d360-spectrum)]" />
             <CardHeader className="d360-kpi-content">
               <CardDescription>{kpi.label}</CardDescription>
@@ -59,7 +59,7 @@ export function Dashboard() {
 
       <AnalyticsShowcase />
 
-      <section className="grid gap-layout xl:grid-cols-[minmax(0,1.3fr)_minmax(0,0.85fr)]">
+      <section className="grid gap-layout xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)]">
         <Card>
           <CardHeader className="items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">

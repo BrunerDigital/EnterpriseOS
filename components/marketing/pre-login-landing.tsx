@@ -1,3 +1,4 @@
+import { BrandLogoPreview } from "@/components/marketing/brand-logo-preview";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -144,16 +145,13 @@ export function PreLoginLanding() {
 
           <div className="d360-team-rail mx-auto max-w-7xl pt-6">
             <p className="text-center text-sm text-slate-400">Designed with these teams in mind.</p>
-            <div className="mt-5 grid gap-x-3 gap-y-4 text-slate-300 sm:grid-cols-3 lg:grid-cols-6">
-              {trustSegments.map((segment) => {
-                const Icon = segment.icon;
-                return (
-                  <div key={segment.label} className="flex items-center justify-center gap-3 border-r border-white/10 px-3 text-sm last:border-r-0 max-lg:border-r-0">
-                    <Icon className="size-5 shrink-0 text-sky-300/75" />
-                    <span>{segment.label}</span>
-                  </div>
-                );
-              })}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-slate-200">
+              {trustSegments.map(({ label, icon: Icon }) => (
+                <div key={label} className="flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/50 px-3 py-2 text-sm">
+                  <Icon className="size-4 shrink-0 text-sky-300" aria-hidden="true" />
+                  <span>{label}</span>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -185,11 +183,11 @@ export function PreLoginLanding() {
               title={<>Everything <span className="bg-gradient-to-r from-emerald-300 to-blue-500 bg-clip-text text-transparent">connected.</span> Everything aligned.</>}
               body="Our product direction connects the customer journey. These capability areas are being developed and must be confirmed against the current availability page."
             />
-            <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-              {growthCards.map((card) => {
+            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {growthCards.map((card, index) => {
                 const Icon = card.icon;
                 return (
-                  <article key={card.title} className="glass-panel p-panel">
+                  <article key={card.title} className={cn("d360-edge glass-panel p-panel", (index === 0 || index === 3) && "xl:col-span-2")}>
                     <div className={cn("flex size-11 items-center justify-center rounded-md bg-gradient-to-br text-white shadow-[0_0_26px_rgba(37,99,235,.24)]", card.tone)}>
                       <Icon className="size-5" />
                     </div>
@@ -408,12 +406,7 @@ function BrandControlPanel() {
         Your Brand
       </div>
       <div className="grid gap-4 md:grid-cols-[0.7fr_1fr_1.2fr]">
-        <div>
-          <div className="text-xs text-muted-foreground">Logo</div>
-          <div className="glass-inset mt-2 flex min-h-24 items-center justify-center p-inset text-center text-xl font-semibold text-white">
-            YOUR<br />LOGO
-          </div>
-        </div>
+        <BrandLogoPreview />
         <div>
           <div className="text-xs text-muted-foreground">Primary Color</div>
           <div className="mt-3 flex flex-wrap gap-2">

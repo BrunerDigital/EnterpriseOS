@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { articles } from "@/lib/editorial";
-import { ArrowRight, Building2, CalendarClock, Check, FileText, Mail, Megaphone, ShieldCheck, Sparkles, Users, Workflow } from "lucide-react";
+import { ArrowRight, Building2, CalendarClock, Check, FileText, FolderClosed, FolderOpen, Mail, Megaphone, ShieldCheck, Sparkles, Users, Workflow } from "lucide-react";
 import { adSystem, allPages, contentSystem, copyLibrary, emailSequences, flowSteps, funnelTemplates, launchChecklists, pricingPlans, salesEnablement, visualLibrary, type FlowStep, type FunnelTemplate, type MarketingPage } from "@/lib/marketing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -109,19 +109,22 @@ function PricingSection() {
         <p className="mb-7 max-w-3xl text-base leading-7 text-slate-300">These are intended workspace options. Pricing, feature availability, implementation, and provider usage are confirmed in a scoped discussion. This page does not start a subscription.</p>
         <div className="grid gap-5 lg:grid-cols-3">
           {pricingPlans.map((plan, index) => (
-            <div key={plan.name} className={`glass-panel flex min-w-0 flex-col p-panel ${index === 1 ? "glass-panel-featured" : ""}`}>
+            <article key={plan.name} className={`d360-edge glass-panel flex min-w-0 flex-col p-panel ${index === 1 ? "glass-panel-featured" : ""}`}>
               <div className="text-sm font-semibold text-sky-300">{plan.bestFor}</div>
               <h2 className="mt-3 text-2xl font-semibold text-white">{plan.name}</h2>
               <div className="mt-4 flex items-end gap-2">
                 <span className="text-3xl font-semibold">Discuss scope</span>
               </div>
-              <div className="my-6">
-                <CheckList items={plan.features} />
-              </div>
+              <details open className="group mb-6 mt-4 rounded-xl border border-white/10 bg-white/[0.035]">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 [&::-webkit-details-marker]:hidden">
+                  What&apos;s included <span aria-hidden="true" className="text-sky-300 group-open:rotate-45">+</span>
+                </summary>
+                <div className="border-t border-white/10 p-3"><CheckList items={plan.features} /></div>
+              </details>
               <Button asChild className="mt-auto w-full bg-sky-400 text-slate-950 hover:bg-sky-300">
-                <Link href={demoHref}>Discuss fit and availability</Link>
+                <Link href={demoHref} aria-label={`Discuss fit and availability for ${plan.name}`}>Discuss fit and availability</Link>
               </Button>
-            </div>
+            </article>
           ))}
         </div>
       </div>
@@ -144,16 +147,16 @@ function FeatureIndex() {
     <section className="px-4 py-16 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <SectionHeader title="Feature library" body="Each feature page is written as a conversion-ready sales asset and implementation reference." />
-        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {links.map(([href, title, body]) => (
-            <Link key={href} href={href} className="group glass-panel p-panel transition hover:border-sky-400/40 hover:bg-sky-400/10">
+        <nav aria-label="Feature library" className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {links.map(([href, title, body], index) => (
+            <Link key={href} href={href} className={index === 0 ? "d360-feature-card group lg:col-span-2" : "d360-feature-card group"}>
               <Sparkles className="size-5 text-sky-300" />
               <h3 className="mt-4 text-xl font-semibold text-white">{title}</h3>
               <p className="mt-2 text-sm leading-6 text-slate-400">{body}</p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-sky-300">Open page <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
+              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-sky-300">Open page <ArrowRight className="size-4 transition motion-safe:group-hover:translate-x-1" /></span>
             </Link>
           ))}
-        </div>
+        </nav>
       </div>
     </section>
   );
@@ -200,17 +203,23 @@ function ComparisonTable() {
 
 function AssetPanel({ title, icon, items }: { title: string; icon: React.ReactNode; items: string[] }) {
   return (
-    <div className="glass-panel p-panel">
-      <div className="flex items-center gap-3 text-sky-300">
-        {icon}
-        <h3 className="text-xl font-semibold text-white">{title}</h3>
-      </div>
-      <div className="mt-5 grid gap-3">
+    <details className="d360-folder d360-edge glass-panel group self-start">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-xl p-inset focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
+        <span className="d360-folder-icon grid size-9 shrink-0 place-items-center rounded-lg bg-sky-400/15 text-sky-200" aria-hidden="true">
+          <FolderClosed className="size-5 group-open:hidden" />
+          <FolderOpen className="hidden size-5 group-open:block" />
+        </span>
+        <span className="flex-1 font-semibold text-white">{title}</span>
+        <span className="text-xs text-slate-300">{Math.min(items.length, 8)} items</span>
+      </summary>
+      <ul className="grid gap-2 border-t border-white/10 p-inset">
         {items.slice(0, 8).map((item) => (
-          <p key={item} className="glass-inset p-inset text-sm leading-6 text-muted-foreground">{item}</p>
+          <li key={item} className="glass-inset flex items-center gap-2 p-inset text-sm leading-6 text-slate-300">
+            <span className="shrink-0 text-sky-300 [&>svg]:size-4" aria-hidden="true">{icon}</span>{item}
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </details>
   );
 }
 
