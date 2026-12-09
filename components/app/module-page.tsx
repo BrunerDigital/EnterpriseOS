@@ -3,11 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/app/page-header";
 import type { ModuleConfig } from "@/lib/demo-data";
 
-export function ModulePage({ module }: { module: ModuleConfig }) {
+export function ModulePage({ module, overview }: { module: ModuleConfig; overview?: React.ReactNode }) {
   return (
     <div>
       <PageHeader title={module.title} description={module.description} action={module.primaryAction} />
-      <section className="grid gap-layout md:grid-cols-3">
+      {overview ?? <section className="grid gap-layout md:grid-cols-3">
         {module.stats.map((stat) => (
           <Card key={stat}>
             <CardHeader>
@@ -16,7 +16,7 @@ export function ModulePage({ module }: { module: ModuleConfig }) {
             </CardHeader>
           </Card>
         ))}
-      </section>
+      </section>}
       <section className="mt-layout grid gap-layout xl:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)]">
         <Card>
           <CardHeader>

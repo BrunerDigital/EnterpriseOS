@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Command, LogOut, Search } from "lucide-react";
 import { navItems } from "@/lib/demo-data";
@@ -12,6 +13,7 @@ import type { AppSession } from "@/lib/auth/session";
 import { canAccessAdmin, canAccessBilling, clientRoles } from "@/lib/auth/roles";
 
 const adminOnlyRoutes = new Set(["/agency", "/white-label", "/launch", "/settings/config"]);
+const dockRoutes = ["/dashboard", "/crm/contacts", "/conversations", "/reporting"];
 const billingRoutes = new Set(["/payments", "/billing"]);
 const clientPreferredRoutes = new Set(["/dashboard", "/conversations", "/portal", "/reporting", "/help"]);
 
@@ -39,6 +41,8 @@ function filterNavItems(role: AppSession["profile"]["role"], tenantSlug: string)
 export function AppShellClient({ children, session }: { children: React.ReactNode; session: AppSession }) {
   const pathname = usePathname();
   const navigation = { items: filterNavItems(session.profile.role, session.tenant.slug), pathname, session };
+
+  const dockItems = dockRoutes.flatMap((href) => navigation.items.filter((item) => item.href === href));
 
   return (
     <div className="d360-workspace min-h-screen">
@@ -68,6 +72,13 @@ export function AppShellClient({ children, session }: { children: React.ReactNod
                 {session.tenant.plan} plan
               </Badge>
             </div>
+            <nav aria-label="Workspace shortcuts" className="d360-dock mx-auto mb-2 flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center gap-1 rounded-2xl border border-white/15 bg-slate-950/75 p-1">
+              {dockItems.map(({ href, label, icon: Icon }) => (
+                <Link key={href} href={href} aria-current={pathname === href ? "page" : pathname.startsWith(href + "/") ? "location" : undefined} className="d360-dock-item d360-nav-pill inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-xs font-semibold text-slate-300 sm:px-3">
+                  <Icon className="size-4 shrink-0" aria-hidden="true" /><span>{label}</span>
+                </Link>
+              ))}
+            </nav>
           </header>
           <div className={cn("d360-workspace-content mx-auto max-w-[100rem] px-panel py-layout", pathname === "/dashboard" && "d360-dashboard-content")}>
             {children}

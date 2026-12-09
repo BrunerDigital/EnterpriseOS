@@ -1,9 +1,11 @@
 "use client";
 
+import * as Dialog from "@radix-ui/react-dialog";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, BarChart3, Building2, CalendarClock, Check, ChevronDown, ChevronRight, Lock, Menu, MessageSquare, Search, X, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { ArrowRight, BarChart3, Building2, CalendarClock, Check, ChevronRight, Lock, Menu, MessageSquare, Search, X, Zap } from "lucide-react";
 import { brand } from "@/lib/marketing";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,8 +19,8 @@ const marketingNav = [
 
 export function BrandMark() {
   return (
-    <Link href="/" aria-label="Digital360 by BrunerDigital home" className="flex items-center gap-3">
-      <div className="relative size-14 overflow-hidden rounded-lg border border-white/15 bg-white shadow-[0_0_30px_rgba(59,130,246,.24)]">
+    <Link href="/" aria-label="Digital360 by BrunerDigital home" className="d360-brand-link flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
+      <div className="d360-rotating-logo relative size-14 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-white shadow-[0_0_30px_rgba(59,130,246,.24)]">
         <Image src="/brand/digital-360-logo.jpg" alt="Digital360 logo" fill sizes="56px" className="object-cover" priority />
       </div>
       <div>
@@ -31,17 +33,26 @@ export function BrandMark() {
 
 export function MarketingShell({ children, home = false }: { children: React.ReactNode; home?: boolean }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
 
   return (
     <div className={cn("d360-marketing text-white", !home && "d360-marketing-horizon")}>
       <header className="d360-toolbar sticky top-0 z-50 border-b">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <BrandMark />
-          <nav className="hidden items-center gap-7 lg:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1 lg:flex">
             {marketingNav.map((item) => (
-              <Link key={item.href} href={item.href} className="text-sm font-medium text-slate-300 transition hover:text-white">
+              <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} className="d360-nav-pill inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-slate-200">
                 {item.label}
-                {item.label === "Solutions" ? <ChevronDown className="ml-1 inline size-3" /> : null}
               </Link>
             ))}
           </nav>
@@ -53,28 +64,38 @@ export function MarketingShell({ children, home = false }: { children: React.Rea
               </Link>
             </Button>
           </div>
-          <button className="inline-flex size-10 items-center justify-center rounded-md border border-white/10 text-white lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
-            <Menu className="size-5" />
-          </button>
+          <Dialog.Root open={open} onOpenChange={setOpen}>
+            <Dialog.Trigger asChild>
+              <Button variant="outline" size="icon" className="size-11 shrink-0 rounded-full lg:hidden" aria-label="Open menu">
+                <Menu className="size-5" aria-hidden="true" />
+              </Button>
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm" />
+              <Dialog.Content className="fixed inset-x-3 top-3 z-[61] mx-auto max-h-[calc(100dvh-1.5rem)] max-w-lg overflow-y-auto rounded-3xl border border-sky-300/30 bg-slate-950 p-4 text-white shadow-2xl">
+                <div className="flex items-center justify-between gap-3">
+                  <Dialog.Title className="text-lg font-semibold">Explore Digital360</Dialog.Title>
+                  <Dialog.Close asChild>
+                    <Button variant="outline" size="icon" className="size-11 rounded-full" aria-label="Close menu">
+                      <X className="size-5" aria-hidden="true" />
+                    </Button>
+                  </Dialog.Close>
+                </div>
+                <Dialog.Description className="sr-only">Product pages and account access.</Dialog.Description>
+                <nav aria-label="Mobile navigation" className="mt-4 grid grid-cols-2 gap-2">
+                  {[...marketingNav, { label: "Book a demo", href: "/demo" }, { label: "Log in", href: "/login" }].map((item) => (
+                    <Dialog.Close key={item.href} asChild>
+                      <Link href={item.href} aria-current={pathname === item.href ? "page" : undefined} className="d360-edge glass-inset flex min-h-14 items-center justify-between gap-2 px-3 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
+                        {item.label}<ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </Dialog.Close>
+                  ))}
+                </nav>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
         </div>
       </header>
-      {open ? (
-        <div className="fixed inset-0 z-[60] bg-slate-950/96 p-5 backdrop-blur-xl lg:hidden">
-          <div className="flex items-center justify-between">
-            <BrandMark />
-            <button className="inline-flex size-10 items-center justify-center rounded-md border border-white/10" onClick={() => setOpen(false)} aria-label="Close menu">
-              <X className="size-5" />
-            </button>
-          </div>
-          <nav className="mt-10 grid gap-3">
-            {[...marketingNav, { label: "Book a demo", href: "/demo" }, { label: "Log in", href: "/login" }].map((item) => (
-              <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="glass-inset p-card text-lg font-semibold">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      ) : null}
       <aside aria-label="Digital360 launch availability" className="border-b border-emerald-300/20 bg-emerald-300/10 px-4 py-3 text-center text-sm leading-6 text-slate-200">
         <span className="font-semibold text-emerald-300">Private launch.</span>{" "}Explore the product direction and request a walkthrough. Access remains invite-only.{" "}
         <Link href="/launch-status" className="font-semibold underline underline-offset-4">View availability</Link>
