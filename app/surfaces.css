@@ -144,12 +144,13 @@ a:is(.glass-panel, .glass-inset):hover {
   border-color: #a78bfa80;
   box-shadow: inset 0 1px #a78bfa65, 0 0 22px #8b5cf631;
 }
+.d360-feature-group {
+  border-top-width: 2px;
+}
 .d360-feature-card {
   color: inherit;
-  background: linear-gradient(145deg, #132936, #0a1525);
+  background: #0d1825;
   border: 1px solid #94a3b844;
-  border-radius: 1rem;
-  padding: var(--space-panel);
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 .d360-feature-card:is(:hover, :focus-visible) {
