@@ -18,10 +18,10 @@ Add the appropriate target and read credential in **Settings → Platform Config
 
 | Provider | Target and credential | Dashboard data |
 | --- | --- | --- |
-| Vercel | Project ID, team ID if applicable, and a team-scoped API token | Latest ten deployments, environment, build state, and deployment links |
-| Supabase health | Project ref and Management API token with project health read access | Database, REST API, Auth, and Storage health |
-| GitHub Actions | Repository, optional branch, and token with Actions read access | Latest ten workflow runs and conclusions |
-| Sentry | Organization and project slugs with an issue read token | Recent unresolved issue IDs, event counts, and source links |
-| UptimeRobot | Comma-separated monitor IDs and a read-only or monitor-specific key | Current monitor status and 30-day uptime when available |
+| Vercel | Project ID, team ID if applicable, and a team-scoped API token | Outcome breakdown for the latest ten deployments, environment, and links to deployment details and Observability |
+| Supabase health | Project ref and Management API token with project health read access | Current Database, Data API, Auth, and Storage health with a link to Reports |
+| GitHub Actions | Repository, optional branch, and token with Actions read access | Outcome breakdown for the latest ten workflow runs and direct links to their run details |
+| Sentry | Organization and project slugs with an issue read token | Up to ten returned unresolved issues, ranked by provider-reported event counts |
+| UptimeRobot | Comma-separated monitor IDs and a read-only or monitor-specific key | Current status, 30-day uptime, and up to 48 half-hour response-time samples per monitor when provided |
 
-Monitoring refreshes from the configured providers on demand. Provider outages or permission failures appear on the corresponding panel. The first release uses provider history, including UptimeRobot's 30-day ratios. It does not change alerts or write to monitored services.
+Monitoring fetches provider data on page load and on demand. Every successful panel shows its fetch time in UTC. Outcome charts cover the records returned to Digital360. Supabase service health is a point-in-time check. Response-time dots are positioned by their actual timestamps, with a disclosure for the exact samples. The native dashboards provide longer history and deeper diagnostics. Empty results, setup gaps, and permission failures are indicated per panel.

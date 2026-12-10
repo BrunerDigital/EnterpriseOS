@@ -5,24 +5,35 @@ import { readRuntimeIntegrationConfig, type RuntimeIntegrationConfig } from "@/l
 import { providerJson } from "@/lib/server/provider-request";
 
 type Status = "healthy" | "attention" | "info";
-export type MonitorRow = { id: string; label: string; details: string; state: string; tone: Status; date?: string; href?: string };
-export type MonitorPanel = { label: string; description: string; state: "ready" | "missing" | "error"; rows: MonitorRow[] };
-type Reader = (config: RuntimeIntegrationConfig) => Promise<MonitorRow[] | null>;
+export type ResponseSample = { datetime: number; value: number };
+export type MonitorRow = { id: string; label: string; details: string; state: string; tone: Status; date?: string; href?: string; value?: number; samples?: ResponseSample[] };
+type MonitorData = { rows: MonitorRow[]; dashboardHref?: string };
+export type MonitorPanel = MonitorData & { provider: IntegrationProvider; label: string; description: string; state: "ready" | "missing" | "error"; checkedAt?: string };
+type Reader = (config: RuntimeIntegrationConfig) => Promise<MonitorData | null>;
 const slug = /^[a-zA-Z0-9_.-]{1,100}$/;
 
 const deployments = z.object({ deployments: z.array(z.object({
-  uid: z.string(), name: z.string(), url: z.string(), readyState: z.string(),
-  created: z.number(), target: z.string().nullable().optional()
+  uid: z.string().optional(), id: z.string().optional(), name: z.string(), url: z.string(),
+  readyState: z.string().optional(), state: z.string().optional(), inspectorUrl: z.string().optional(),
+  created: z.number().min(0).max(8.64e15), target: z.string().nullable().optional(),
+  meta: z.object({ githubCommitRef: z.string().optional() }).optional()
 })) });
 const workflows = z.object({ workflow_runs: z.array(z.object({
   id: z.number(), name: z.string(), head_branch: z.string().nullable(), conclusion: z.string().nullable(),
   status: z.string(), created_at: z.string()
 })) });
 const services = z.array(z.object({ name: z.string(), status: z.string(), healthy: z.boolean().optional() }));
-const issues = z.array(z.object({ id: z.string(), shortId: z.string(), count: z.string(), lastSeen: z.string() }));
+const issues = z.array(z.object({ id: z.string(), shortId: z.string(), count: z.string(), lastSeen: z.string(), project: z.object({ id: z.union([z.string(), z.number()]) }).optional() }));
 const uptimes = z.object({ stat: z.literal("ok"), monitors: z.array(z.object({
-  id: z.number(), friendly_name: z.string(), status: z.number(), custom_uptime_ratio: z.string().optional()
+  id: z.number(), friendly_name: z.string(), status: z.number(), custom_uptime_ratio: z.string().nullish(),
+  response_times: z.array(z.unknown()).nullish()
 })) });
+const responseSample = z.object({
+  datetime: z.coerce.number().int().positive().max(8.64e12),
+  value: z.union([z.number(), z.string().trim().regex(/^\d+(?:\.\d+)?$/)]).pipe(z.coerce.number().finite().nonnegative())
+});
+const vercelInspector = /^https:\/\/vercel\.com\/([a-z0-9-]+\/[a-z0-9-]+)\/[a-z0-9_-]+\/?$/i;
+const serviceNames: Record<string, string> = { db: "Database", rest: "Data API", auth: "Auth", storage: "Storage" };
 
 const sources: { provider: IntegrationProvider; label: string; description: string; read: Reader }[] = [
   {
@@ -34,12 +45,19 @@ const sources: { provider: IntegrationProvider; label: string; description: stri
       url.searchParams.set("limit", "10");
       if (values.VERCEL_TEAM_ID) url.searchParams.set("teamId", values.VERCEL_TEAM_ID);
       const result = await providerJson(url, deployments, secrets.VERCEL_TOKEN);
-      return result.deployments.map(item => ({
-        id: item.uid, label: item.name, details: item.target === "production" ? "Production" : "Preview",
-        state: item.readyState, tone: item.readyState === "READY" ? "healthy" : item.readyState === "ERROR" ? "attention" : "info",
-        date: new Date(item.created).toISOString(),
-        href: /^[a-z0-9-]+\.vercel\.app$/i.test(item.url) ? "https://" + item.url : undefined
-      }));
+      const projectPath = result.deployments.map(item => item.inspectorUrl?.match(vercelInspector)?.[1]).find(Boolean);
+      const rows = result.deployments.map((item): MonitorRow => {
+        const state = (item.readyState ?? item.state ?? "Unknown").toUpperCase();
+        return {
+          id: item.uid ?? item.id ?? item.url, label: item.meta?.githubCommitRef ?? item.name,
+          details: item.target === "production" ? "Production" : item.target ?? "Preview",
+          state, tone: state === "READY" ? "healthy" : ["ERROR", "BLOCKED"].includes(state) ? "attention" : "info",
+          date: new Date(item.created).toISOString(),
+          href: item.inspectorUrl && vercelInspector.test(item.inspectorUrl) ? item.inspectorUrl :
+            /^[a-z0-9-]+\.vercel\.app$/i.test(item.url) ? "https://" + item.url : undefined
+        };
+      });
+      return { rows, dashboardHref: projectPath ? `https://vercel.com/${projectPath}/observability` : "https://vercel.com/dashboard" };
     }
   },
   {
@@ -50,11 +68,13 @@ const sources: { provider: IntegrationProvider; label: string; description: stri
       const url = new URL("https://api.supabase.com/v1/projects/" + ref + "/health");
       for (const service of ["db", "rest", "auth", "storage"]) url.searchParams.append("services", service);
       const result = await providerJson(url, services, secrets.SUPABASE_MANAGEMENT_TOKEN);
-      return result.map(item => ({
-        id: item.name, label: item.name, state: item.status, details: "Project " + ref,
+      const dashboardHref = "https://supabase.com/dashboard/project/" + ref + "/reports";
+      const rows = result.map((item): MonitorRow => ({
+        id: item.name, label: serviceNames[item.name] ?? item.name, state: item.status, details: "Service health",
         tone: (item.healthy ?? item.status === "ACTIVE_HEALTHY") ? "healthy" : "attention",
-        href: "https://supabase.com/dashboard/project/" + ref
+        href: dashboardHref
       }));
+      return { rows, dashboardHref };
     }
   },
   {
@@ -67,12 +87,13 @@ const sources: { provider: IntegrationProvider; label: string; description: stri
       url.searchParams.set("per_page", "10");
       if (values.GITHUB_BRANCH) url.searchParams.set("branch", values.GITHUB_BRANCH);
       const result = await providerJson(url, workflows, secrets.GITHUB_ACTIONS_TOKEN, { headers: { "x-github-api-version": "2022-11-28" } });
-      return result.workflow_runs.map(item => ({
+      const rows = result.workflow_runs.map((item): MonitorRow => ({
         id: String(item.id), label: item.name, details: item.head_branch ?? values.GITHUB_REPOSITORY,
         state: item.conclusion ?? item.status, tone: item.conclusion === "success" ? "healthy" :
           ["failure", "timed_out", "action_required"].includes(item.conclusion ?? "") ? "attention" : "info",
         date: item.created_at, href: "https://github.com/" + repo + "/actions/runs/" + item.id
       }));
+      return { rows, dashboardHref: "https://github.com/" + repo + "/actions" };
     }
   },
   {
@@ -86,11 +107,17 @@ const sources: { provider: IntegrationProvider; label: string; description: stri
       url.searchParams.set("statsPeriod", "14d");
       url.searchParams.set("per_page", "10");
       const result = await providerJson(url, issues, secrets.SENTRY_READ_TOKEN);
-      return result.slice(0, 10).map(item => ({
+      const rows = result.slice(0, 10).map((item): MonitorRow => ({
         id: item.id, label: item.shortId, details: item.count + " recorded events", state: "Unresolved",
         date: item.lastSeen, tone: "attention",
+        value: /^\d+$/.test(item.count) && Number.isSafeInteger(Number(item.count)) ? Number(item.count) : undefined,
         href: /^\d+$/.test(item.id) ? "https://sentry.io/organizations/" + org + "/issues/" + item.id + "/" : undefined
       }));
+      const dashboard = new URL(`https://sentry.io/organizations/${org}/issues/`);
+      const projectId = String(result[0]?.project?.id ?? "");
+      if (/^\d+$/.test(projectId)) dashboard.searchParams.set("project", projectId);
+      dashboard.searchParams.set("query", "is:unresolved");
+      return { rows, dashboardHref: dashboard.toString() };
     }
   },
   {
@@ -98,14 +125,28 @@ const sources: { provider: IntegrationProvider; label: string; description: stri
     async read({ values, secrets }) {
       const ids = values.UPTIMEROBOT_MONITOR_IDS?.split(",").map(value => value.trim());
       if (!ids?.length || ids.length > 30 || !ids.every(id => /^\d{1,20}$/.test(id)) || !secrets.UPTIMEROBOT_READ_TOKEN) return null;
-      const body = new URLSearchParams({ api_key: secrets.UPTIMEROBOT_READ_TOKEN, format: "json", monitors: ids.join("-"), custom_uptime_ratios: "30", limit: "30" });
+      const body = new URLSearchParams({
+        api_key: secrets.UPTIMEROBOT_READ_TOKEN, format: "json", monitors: ids.join("-"), custom_uptime_ratios: "30", limit: "30",
+        response_times: "1", response_times_average: "30", response_times_limit: "48"
+      });
       const result = await providerJson("https://api.uptimerobot.com/v2/getMonitors", uptimes, undefined, { method: "POST", body });
-      return result.monitors.filter(item => ids.includes(String(item.id))).map(item => ({
-        id: String(item.id), label: item.friendly_name,
-        details: item.custom_uptime_ratio ? item.custom_uptime_ratio + "% uptime over 30 days" : "Uptime history unavailable",
-        state: ({ 0: "Paused", 1: "Pending", 2: "Up", 8: "Suspected down", 9: "Down" } as Record<number, string>)[item.status] ?? "Unknown",
-        tone: item.status === 2 ? "healthy" : item.status > 2 ? "attention" : "info"
-      }));
+      const rows = result.monitors.filter(item => ids.includes(String(item.id))).map((item): MonitorRow => {
+        const ratio = item.custom_uptime_ratio?.trim();
+        const value = ratio && /^\d+(?:\.\d+)?$/.test(ratio) && Number(ratio) <= 100 ? Number(ratio) : undefined;
+        const samples = new Map<number, ResponseSample>();
+        for (const raw of item.response_times ?? []) {
+          const parsed = responseSample.safeParse(raw);
+          if (parsed.success) samples.set(parsed.data.datetime, parsed.data);
+        }
+        return {
+          id: String(item.id), label: item.friendly_name,
+          details: value === undefined ? "Uptime history unavailable" : `${value}% uptime over 30 days`,
+          state: ({ 0: "Paused", 1: "Pending", 2: "Up", 8: "Suspected down", 9: "Down" } as Record<number, string>)[item.status] ?? "Unknown",
+          tone: item.status === 2 ? "healthy" : [8, 9].includes(item.status) ? "attention" : "info",
+          value, samples: [...samples.values()].sort((a, b) => a.datetime - b.datetime).slice(-48)
+        };
+      });
+      return { rows, dashboardHref: "https://dashboard.uptimerobot.com/" };
     }
   }
 ];
@@ -113,10 +154,11 @@ const sources: { provider: IntegrationProvider; label: string; description: stri
 export async function readMonitoring(tenantId: string): Promise<MonitorPanel[]> {
   return Promise.all(sources.map(async ({ provider, label, description, read }): Promise<MonitorPanel> => {
     try {
-      const rows = await read(await readRuntimeIntegrationConfig(tenantId, provider));
-      return { label, description, state: rows === null ? "missing" : "ready", rows: rows ?? [] };
+      const data = await read(await readRuntimeIntegrationConfig(tenantId, provider));
+      if (!data) return { provider, label, description, state: "missing", rows: [] };
+      return { provider, label, description, state: "ready", checkedAt: new Date().toISOString(), ...data };
     } catch {
-      return { label, description, state: "error", rows: [] };
+      return { provider, label, description, state: "error", rows: [] };
     }
   }));
 }
