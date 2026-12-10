@@ -1,3 +1,4 @@
+import { withRouteDiagnostics } from "@/lib/server/diagnostics";
 import { NextResponse } from "next/server";
 import { readRuntimeIntegrationConfigByTenantSlug } from "@/lib/server/integration-config-store";
 
@@ -6,7 +7,7 @@ type MessageRequest = {
   body?: string;
 };
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const settings = await loadTwilioSettings();
   const accountSid = settings.accountSid;
   const authToken = settings.authToken;
@@ -76,3 +77,5 @@ async function loadTwilioSettings() {
     };
   }
 }
+
+export const POST = withRouteDiagnostics("/api/messages/send", handlePost);

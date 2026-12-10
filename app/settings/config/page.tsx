@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CheckCircle2, Clock3, KeyRound, PlugZap, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { AppShell } from "@/components/app/app-shell";
 import { PageHeader } from "@/components/app/page-header";
@@ -50,6 +51,10 @@ export default async function Page({ searchParams }: ConfigPageProps) {
         description="Admin-only configuration for API keys, account IDs, webhooks, tracking IDs, and enabled platform datapoints."
         action="Save securely"
       />
+      <nav aria-label="Operations settings" className="mb-6 flex flex-wrap gap-2">
+        <Button asChild variant="outline"><Link href="/settings/agent-access">Agent access</Link></Button>
+        <Button asChild variant="outline"><Link href="/settings/diagnostics">Error reports</Link></Button>
+      </nav>
 
       {params?.error ? (
         <div className="mb-6 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-red-100">{params.error}</div>

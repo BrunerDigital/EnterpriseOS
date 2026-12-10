@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { TrackingScripts } from "@/components/app/tracking-scripts";
+import { BrowserDiagnostics } from "@/components/app/browser-diagnostics";
 import "./globals.css";
 import "./surfaces.css";
 import "./artwork.css";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className="dark">
       <body>
         {children}
+        <BrowserDiagnostics />
         <TrackingScripts />
         <Script src="/lead-capture.js" strategy="afterInteractive" />
       </body>

@@ -39,6 +39,8 @@ function isProtectedPath(pathname: string) {
 }
 
 export async function middleware(request: NextRequest) {
+  // Machine endpoints authenticate Digital360 bearer keys without reading Supabase session cookies.
+  if (request.nextUrl.pathname.startsWith("/api/agent/")) return NextResponse.next();
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(

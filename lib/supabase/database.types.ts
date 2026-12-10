@@ -6,6 +6,40 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+type AgentKeyRow = {
+  id: string
+  tenant_id: string
+  workspace_id: string
+  label: string
+  secret_hash: string
+  key_hint: string
+  scopes: string[]
+  created_by: string | null
+  created_at: string
+  expires_at: string
+  revoked_at: string | null
+  last_used_at: string | null
+  minute_start: string | null
+  minute_count: number
+}
+
+type ErrorGroupRow = {
+  id: string
+  workspace_id: string | null
+  source: "server" | "browser" | "external"
+  app: string
+  error_code: string
+  route: string
+  frame: string
+  release: string
+  request_ref: string
+  fingerprint: string
+  bucket: string
+  occurrences: number
+  first_seen: string
+  last_seen: string
+}
+
 type ProjectInquiryRow = {
   id: string
   workspace_id: string
@@ -844,6 +878,24 @@ export type Database = {
           },
         ]
       }
+      d360_agent_keys: {
+        Row: AgentKeyRow
+        Insert: Partial<AgentKeyRow> & Pick<AgentKeyRow, "tenant_id" | "workspace_id" | "label" | "secret_hash" | "key_hint" | "scopes" | "expires_at">
+        Update: Partial<AgentKeyRow>
+        Relationships: []
+      }
+      d360_agent_activity: {
+        Row: { id: string; key_id: string; operation: string; authorized: boolean; recorded_at: string }
+        Insert: { key_id: string; operation: string; authorized: boolean }
+        Update: never
+        Relationships: []
+      }
+      d360_error_groups: {
+        Row: ErrorGroupRow
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       project_inquiries: {
         Row: ProjectInquiryRow
         Insert: Partial<ProjectInquiryRow> & Pick<ProjectInquiryRow, "workspace_id" | "source" | "request_id" | "fingerprint" | "name" | "email" | "service">
@@ -1149,6 +1201,18 @@ export type Database = {
         Returns: { request_id: string; replayed: boolean; tenant_id: string }[]
       }
       current_profile_tenant_id: { Args: never; Returns: string }
+      d360_authorize_agent: {
+        Args: { p_hash: string; p_scope: string | null; p_operation: string }
+        Returns: Json
+      }
+      d360_create_agent_task: {
+        Args: { p_key_id: string; p_request_id: string; p_input_hash: string; p_contact_id: string; p_title: string; p_priority: number; p_due_at: string | null }
+        Returns: Json
+      }
+      d360_record_error: {
+        Args: { p_workspace_id: string | null; p_source: string; p_app: string; p_error_code: string; p_route: string; p_frame: string; p_release: string; p_request_ref: string; p_fingerprint: string }
+        Returns: string | null
+      }
       is_tenant_member: { Args: { target_tenant_id: string }; Returns: boolean }
     }
     Enums: {

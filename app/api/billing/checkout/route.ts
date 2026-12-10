@@ -1,3 +1,4 @@
+import { withRouteDiagnostics } from "@/lib/server/diagnostics";
 import { NextResponse } from "next/server";
 import { readRuntimeIntegrationConfigByTenantSlug } from "@/lib/server/integration-config-store";
 
@@ -8,7 +9,7 @@ type CheckoutRequest = {
   cancelUrl?: string;
 };
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const settings = await loadStripeSettings();
   const stripeKey = settings.secretKey;
   const expectedToken = settings.internalToken;
@@ -80,3 +81,5 @@ async function loadStripeSettings() {
     };
   }
 }
+
+export const POST = withRouteDiagnostics("/api/billing/checkout", handlePost);

@@ -1,3 +1,4 @@
+import { withRouteDiagnostics } from "@/lib/server/diagnostics";
 import { NextResponse } from "next/server";
 import { inquiryWorkspaceId, readInquiryBody, saveWalkthroughInquiry, walkthroughInquiry } from "@/lib/server/project-inquiries";
 
@@ -7,7 +8,7 @@ function errorResponse(message: string, status: number) {
   return NextResponse.json({ accepted: false, message }, { status });
 }
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
   if (!appUrl || !URL.canParse(appUrl)) return errorResponse(unavailable, 503);
   if (request.headers.get("origin") !== new URL(appUrl).origin) {
@@ -51,3 +52,5 @@ export async function POST(request: Request) {
     return errorResponse(unavailable, 503);
   }
 }
+
+export const POST = withRouteDiagnostics("/api/walkthroughs", handlePost);
