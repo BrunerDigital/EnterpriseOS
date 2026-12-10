@@ -1,0 +1,337 @@
+.hero,
+.workflowSection,
+.walkthrough {
+  padding: clamp(3rem, 6vw, 6rem) clamp(1rem, 3.5vw, 3rem);
+}
+
+.hero {
+  padding-bottom: 1.75rem;
+  background:
+    radial-gradient(ellipse at 83% 16%, #1b435c 0%, transparent 46%),
+    radial-gradient(ellipse at 14% 52%, #123137 0%, transparent 44%),
+    linear-gradient(#08131f, var(--d360-canvas, #050a14));
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 4.5rem);
+}
+
+.headline,
+.sectionTitle {
+  color: #f0f7ff;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.headline {
+  font-size: clamp(3.4rem, 5.45vw, 5.65rem);
+  line-height: 1.02;
+  letter-spacing: -0.075em;
+}
+
+.headline span { display: block; color: #9bf2dd; }
+
+.heroCopy > p,
+.sectionHeader p {
+  max-width: 53ch;
+  margin-top: 1.35rem;
+  color: #c9d6e5;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1.75rem 1.25rem;
+}
+
+.primaryAction {
+  min-height: 2.75rem;
+  border: 1px solid transparent;
+  background: #83e2f5;
+  color: #061622;
+  font-weight: 750;
+  box-shadow: none;
+}
+
+.primaryAction:hover { background: #a8f0fc; }
+
+.secondaryAction {
+  border-color: #688399;
+  background: #102133;
+  color: #ecf7ff;
+  font-weight: 700;
+}
+
+.secondaryAction:hover { background: #1b3347; }
+
+.inlineLink,
+.workflowFootnote a {
+  color: #a2eaf6;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+}
+
+.inlineLink:hover,
+.workflowFootnote a:hover { color: #e4fbff; }
+
+.productPreview {
+  min-width: 0;
+  border: 1px solid #548898;
+  padding: clamp(0.35rem, 1.2vw, 0.8rem);
+  border-radius: 1.4rem;
+  background: linear-gradient(145deg, #20364d, #0d1b2d 38%, #152f37);
+  box-shadow: 0 2rem 5rem #030a14a0, 0 0 3.5rem #6cdaef1a;
+}
+
+.teamRail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.65rem;
+  margin-top: clamp(2rem, 5vw, 5rem);
+  border-top: 1px solid #819db456;
+  padding-top: 1.25rem;
+}
+
+.teamRail > p { color: #b1c8da; font-size: 0.875rem; }
+
+.teamRail ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.35rem;
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+
+.teamRail li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #e3edf7;
+  font-size: 0.875rem;
+}
+
+.teamRail svg { color: #a0dbea; }
+
+.workflowSection {
+  border-block: 1px solid #819db42b;
+  background: #081322;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.sectionHeader > div { min-width: 0; }
+
+.sectionTitle {
+  max-width: 21ch;
+  font-size: clamp(2.1rem, 4.35vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.06em;
+}
+
+.workflows {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: clamp(1.35rem, 3vw, 2.5rem);
+  list-style: none;
+  padding: 0;
+}
+
+.workflows li { grid-column: span 5; }
+.workflows li:is(:first-child, :last-child) { grid-column: span 7; }
+
+.workflowCard {
+  display: grid;
+  grid-template-columns: 2.7rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: clamp(0.55rem, 1.6vw, 1.2rem);
+  height: 100%;
+  min-height: 8.5rem;
+  padding: clamp(0.9rem, 2vw, 1.65rem);
+  border: 1px solid #688ba35c;
+  border-radius: 1.1rem;
+  color: #eaf5ff;
+  background: radial-gradient(ellipse at 0 0, #244761 0%, transparent 56%), #101f32;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.workflows li:nth-child(even) .workflowCard {
+  background: radial-gradient(ellipse at 0 0, #204753 0%, transparent 58%), #102033;
+}
+
+.workflowCard:hover,
+.workflowCard:focus-visible {
+  border-color: #a3e8f2;
+  background-color: #152c41;
+}
+
+.workflowIcon {
+  display: grid;
+  width: 2.7rem;
+  height: 2.7rem;
+  place-items: center;
+  border: 1px solid #92e7f051;
+  border-radius: 0.8rem;
+  background: #101e2e;
+  color: #a7edf6;
+}
+
+.workflowCard > svg { margin-top: 0.65rem; color: #a7edf6; }
+.workflowCard h3 { font-size: clamp(1.05rem, 2vw, 1.5rem); font-weight: 700; }
+.workflowCard p { max-width: 39ch; margin-top: 0.35rem; color: #bdcfde; line-height: 1.55; }
+.workflowFootnote { margin-top: 1.35rem; color: #b1c8da; font-size: 0.875rem; }
+
+.walkthrough {
+  scroll-margin-top: 5rem;
+  background:
+    radial-gradient(ellipse at 79% 15%, #1b3b4e 0%, transparent 50%),
+    linear-gradient(105deg, #0c1928f7 18%, #0c1928c9 62%, #0c1928db),
+    var(--d360-wave-image) right 30% / min(75%, 60rem) auto no-repeat,
+    #0c1928;
+}
+
+.expectations,
+.form {
+  border: 1px solid #5a7e99a1;
+  border-radius: 1.15rem;
+  background: #142538;
+  padding: clamp(1rem, 2.6vw, 1.9rem);
+}
+
+.expectations { margin-top: 1.5rem; }
+.expectations h3,
+.form h3 { color: #f0f7ff; font-size: clamp(1.2rem, 2.3vw, 1.6rem); font-weight: 700; letter-spacing: -0.025em; }
+.expectations dl { display: grid; gap: 0.85rem; margin-top: 1rem; }
+.expectations dl > div { display: flex; gap: 0.65rem; align-items: flex-start; }
+.expectations svg { color: #91efd8; margin-top: 0.2rem; }
+.expectations dt { color: #ecf6ff; font-weight: 650; }
+.expectations dd { margin-top: 0.15rem; color: #c3d2e4; font-size: 0.9rem; line-height: 1.5; }
+
+.form {
+  background: linear-gradient(150deg, #172b3e, #0f1c2d 68%);
+  box-shadow: 0 1.5rem 4rem #030a1450;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+}
+
+.formGrid > :last-child { grid-column: 1 / -1; }
+
+.formField {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+  color: #e4edf6;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.formField :is(input, select) {
+  min-height: 2.75rem;
+  border-color: #6487a0;
+  background-color: #0a1726;
+}
+
+.disclosure {
+  border: 1px solid #54728a;
+  border-radius: 0.75rem;
+  background-color: #111f32;
+}
+
+.disclosure summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.95rem;
+  color: #ecf5ff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.disclosure summary::-webkit-details-marker { display: none; }
+.disclosure summary svg { flex-shrink: 0; }
+.disclosure[open] summary svg { transform: rotate(180deg); }
+.disclosure p { padding: 0 0.95rem 0.9rem; color: #c6d5e7; font-size: 0.875rem; line-height: 1.6; }
+
+.optionalFields {
+  display: grid;
+  gap: 0.85rem;
+  margin-inline: 0.95rem;
+  border-top: 1px solid #54728a80;
+  padding-block: 0.8rem 0.95rem;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  color: #d2deec;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.hero :where(a, button):focus-visible,
+.workflowSection a:focus-visible,
+.disclosure summary:focus-visible,
+.form :where(input, select, button):focus-visible {
+  outline: 2px solid #a3e8f2;
+  outline-offset: 3px;
+}
+
+@media (max-width: 62rem) {
+  .heroGrid { grid-template-columns: minmax(0, 1fr); }
+  .headline { max-width: 16ch; }
+}
+
+@media (max-width: 47rem) {
+  .workflows { grid-template-columns: minmax(0, 1fr); }
+  .workflows li,
+  .workflows li:is(:first-child, :last-child) { grid-column: auto; }
+  .workflowCard { min-height: 0; }
+}
+
+@media (max-width: 31rem) {
+  .heroActions > a { flex: 1 0 100%; }
+  .headline { font-size: clamp(2.8rem, 11.6vw, 3.65rem); }
+  .formGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflowCard { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .primaryAction,
+  .secondaryAction { border-color: ButtonText; }
+}
