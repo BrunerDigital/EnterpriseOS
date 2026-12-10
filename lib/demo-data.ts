@@ -1,3 +1,4 @@
+import { Activity as PlatformActivity, CalendarDays as SocialCalendar } from "lucide-react";
 import {
   Activity,
   BarChart3,
@@ -37,6 +38,7 @@ export const navItems = [
   { href: "/companies", label: "Companies", icon: Building2, group: "CRM" },
   { href: "/deals", label: "Deals", icon: BriefcaseBusiness, group: "CRM" },
   { href: "/conversations", label: "Conversations", icon: Inbox, group: "CRM" },
+  { href: "/social", label: "Social", icon: SocialCalendar, group: "Marketing" },
   { href: "/campaigns", label: "Campaigns", icon: Megaphone, group: "Marketing" },
   { href: "/automations", label: "Automations", icon: Workflow, group: "Marketing" },
   { href: "/funnels", label: "Funnels", icon: PanelTop, group: "Marketing" },
@@ -48,6 +50,7 @@ export const navItems = [
   { href: "/agency", label: "Agency Admin", icon: ShieldCheck, group: "Administration" },
   { href: "/white-label", label: "White Label", icon: Flag, group: "Administration" },
   { href: "/team", label: "Team", icon: Users, group: "Administration" },
+  { href: "/monitoring", label: "Monitoring", icon: PlatformActivity, group: "Administration" },
   { href: "/integrations", label: "Integrations", icon: Activity, group: "Administration" },
   { href: "/settings/config", label: "Platform Config", icon: SlidersHorizontal, group: "Administration" },
   { href: "/help", label: "Docs", icon: Sparkles, group: "Workspace" }

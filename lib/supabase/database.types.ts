@@ -31,6 +31,28 @@ type ProjectInquiryRow = {
   received_at: string
 }
 
+export type SocialPostRow = {
+  id: string
+  tenant_id: string
+  workspace_id: string
+  created_by: string | null
+  reviewed_by: string | null
+  updated_by: string | null
+  caption: string
+  link_url: string | null
+  photo_url: string | null
+  photo_alt: string | null
+  state: import("../social/workflow").SocialState
+  page_id: string | null
+  scheduled_for: string | null
+  published_at: string | null
+  provider_post_id: string | null
+  issue: string | null
+  revision: number
+  created_at: string
+  updated_at: string
+}
+
 export type Database = {
   graphql_public: {
     Tables: {
@@ -59,6 +81,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      social_posts: {
+        Row: SocialPostRow
+        Insert: Pick<SocialPostRow, "tenant_id" | "workspace_id" | "caption"> & Partial<SocialPostRow>
+        Update: Partial<SocialPostRow>
+        Relationships: []
+      }
       appointments: {
         Row: {
           calendar_id: string
@@ -1140,6 +1168,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_social_posts: { Args: { batch_size: number }; Returns: SocialPostRow[] }
       can_access_workspace: {
         Args: { target_workspace_id: string }
         Returns: boolean
@@ -1182,6 +1211,11 @@ export type Database = {
         | "calendly"
         | "cloudflare"
         | "vercel"
+        | "facebook_pages"
+        | "supabase_monitor"
+        | "github"
+        | "sentry"
+        | "uptimerobot"
       message_channel: "email" | "sms" | "social" | "chat"
     }
     CompositeTypes: {
@@ -1344,6 +1378,11 @@ export const Constants = {
         "calendly",
         "cloudflare",
         "vercel",
+        "facebook_pages",
+        "supabase_monitor",
+        "github",
+        "sentry",
+        "uptimerobot",
       ],
       message_channel: ["email", "sms", "social", "chat"],
     },
