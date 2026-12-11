@@ -1,3 +1,4 @@
+import { withRouteDiagnostics } from "@/lib/server/diagnostics";
 import { NextResponse } from "next/server";
 import { walkthroughFormSource } from "@/lib/campaign-attribution";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,7 +15,7 @@ type LeadPayload = Record<string, unknown> & {
   page_url?: string;
 };
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   let payload: LeadPayload;
 
   try {
@@ -205,3 +206,5 @@ function buildLeadSummary(payload: LeadPayload) {
 
   return parts.join(" ");
 }
+
+export const POST = withRouteDiagnostics("/api/leads", handlePost);

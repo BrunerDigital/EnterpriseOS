@@ -1,3 +1,4 @@
+import { withRouteDiagnostics } from "@/lib/server/diagnostics";
 import { NextResponse } from "next/server";
 import { readRuntimeIntegrationConfigByTenantSlug } from "@/lib/server/integration-config-store";
 
@@ -7,7 +8,7 @@ type AiRequest = {
   module?: string;
 };
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   let payload: AiRequest;
 
   try {
@@ -104,3 +105,5 @@ function fallbackRecommendation(module: string, task: string, context: string) {
     "Production note: add OPENAI_API_KEY and AI_ASSISTANT_API_TOKEN to enable live model responses."
   ].join("\n\n");
 }
+
+export const POST = withRouteDiagnostics("/api/ai/assist", handlePost);

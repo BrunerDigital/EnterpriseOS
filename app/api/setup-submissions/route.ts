@@ -1,3 +1,4 @@
+import { withRouteDiagnostics } from "@/lib/server/diagnostics";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
@@ -9,7 +10,7 @@ type SetupSubmission = {
   page_url?: string;
 };
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   let payload: SetupSubmission;
 
   try {
@@ -63,3 +64,5 @@ export async function POST(request: Request) {
     message: "Setup progress saved to Digital360."
   });
 }
+
+export const POST = withRouteDiagnostics("/api/setup-submissions", handlePost);
