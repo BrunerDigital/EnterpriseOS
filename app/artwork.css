@@ -19,6 +19,315 @@
   background: var(--d360-canvas);
 }
 
+.d360-skip-link:focus {
+  position: fixed;
+  z-index: 70;
+  top: .5rem;
+  left: .5rem;
+  padding: .65rem .85rem;
+  border-radius: .6rem;
+  background: #9edcf7;
+  color: #05101d;
+}
+
+.d360-anchor {
+  scroll-margin-top: 6rem;
+}
+
+.d360-availability-strip {
+  border-color: #8ff2d02a;
+  background: #102027;
+}
+
+.d360-nav-pill[data-section-active],
+.d360-mobile-link[data-section-active] {
+  background: #294b64;
+  color: #f1faff;
+}
+
+.d360-page-hero {
+  background:
+    radial-gradient(ellipse at 84% 24%, #318aa44a, transparent 42%),
+    radial-gradient(ellipse at 69% 16%, #3b37674d, transparent 62%);
+}
+
+.d360-display {
+  font-size: clamp(2.45rem, 5.3vw, 5.2rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -.052em;
+  text-wrap: balance;
+}
+
+.d360-inline-link,
+.d360-page-parent {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  color: #c8ebff;
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.d360-inline-link:hover,
+.d360-page-parent:hover {
+  color: #f1faff;
+}
+
+.d360-overview-card,
+.d360-lead-panel {
+  --glass-rim: #89d9f2b5;
+  --glass-fill: linear-gradient(140deg, #20394b, #111b2b 70%);
+  --glass-solid: #142235;
+}
+
+.d360-hero-brief {
+  --glass-fill:
+    linear-gradient(155deg, #0d1f31e0, #101b2aef 86%),
+    var(--d360-horizon-image) center 61% / cover no-repeat,
+    #142235;
+  box-shadow: 0 22px 55px #040913aa, 0 0 2.4rem #66d9ff13;
+  border-radius: 1.5rem;
+}
+
+.d360-icon-tile {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: .7rem;
+  border: 1px solid #8ee0ff30;
+  background: #8ee0ff14;
+  color: #c4f0ff;
+}
+
+.d360-overview-item,
+.d360-route-card,
+.d360-disclosure {
+  border: 1px solid #a7c9e435;
+  background: #0c1726;
+}
+
+.d360-route-card {
+  background: linear-gradient(155deg, #192d41, #121d2c 65%);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.d360-route-card:is(:hover, :focus-visible),
+.d360-disclosure[open] {
+  border-color: #94d8f67d;
+}
+
+.d360-route-card:is(:hover, :focus-visible) {
+  box-shadow: 0 .6rem 1.8rem #02071175;
+}
+
+.d360-solution-card {
+  min-height: 10.5rem;
+  background:
+    radial-gradient(ellipse at 90% 10%, #72dff845, transparent 58%),
+    linear-gradient(145deg, #192c45, #0d1828);
+}
+
+.d360-solution-grid > li:nth-child(3n + 1) .d360-solution-card {
+  background:
+    radial-gradient(ellipse at 88% 0%, #92e7e2, transparent 64%),
+    linear-gradient(145deg, #eef8ff, #c8e3f4);
+  border-color: #a4ddef;
+  color: #102131;
+}
+
+.d360-solution-label {
+  font-size: clamp(1.4rem, 2.35vw, 2.25rem);
+}
+
+.d360-solution-description {
+  color: #ccdfed;
+}
+
+.d360-solution-grid > li:nth-child(3n + 1) .d360-solution-description {
+  color: #2b4b62;
+}
+
+.d360-solution-grid > li:nth-child(3n + 1) .d360-icon-tile,
+.d360-solution-grid > li:nth-child(3n + 1) .d360-card-arrow {
+  color: #173e55;
+  border-color: #15364a33;
+  background: #ffffff9c;
+}
+
+.d360-card-arrow {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  background: #eef8ff12;
+  border: 1px solid #a3ddfa38;
+  border-radius: 50%;
+  color: #bcecff;
+}
+
+.d360-feature-spotlight {
+  background:
+    radial-gradient(ellipse at 79% 18%, #245e7b54, transparent 48%),
+    linear-gradient(#050b14, #0b1423 66%, transparent);
+}
+
+.d360-feature-stage {
+  min-height: clamp(18rem, 33vw, 28rem);
+}
+
+.d360-feature-signal {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  aspect-ratio: 1.45;
+  overflow: hidden;
+  border: 1px solid #9fd8f139;
+  border-radius: 1.65rem;
+  background:
+    radial-gradient(ellipse at 54% 88%, #4be4e545, transparent 49%),
+    linear-gradient(145deg, #061023, #0c1331);
+}
+
+.d360-feature-signal::before {
+  content: "";
+  position: absolute;
+  inset: 5% 5% -10%;
+  background: var(--d360-horizon-image) center 55% / cover no-repeat;
+  opacity: .64;
+  mask-image: radial-gradient(ellipse, #000 24%, transparent 76%);
+}
+
+.d360-feature-signal .d360-signal-art {
+  width: min(75%, 27rem);
+  mask-image: radial-gradient(ellipse, #000 47%, transparent 76%);
+}
+
+.d360-feature-pill {
+  color: #f1faff;
+  background: #182b3d;
+  border: 1px solid #92cfe349;
+}
+
+.d360-feature-pill:hover {
+  background: #27475f;
+}
+
+.d360-feature-panel {
+  --glass-fill: linear-gradient(155deg, #1b2e46, #111a29 80%);
+}
+
+.d360-feature-panel[data-accent="1"] {
+  --glass-fill: linear-gradient(145deg, #1c3f45, #111b2b 77%);
+}
+
+.d360-feature-panel[data-accent="2"] {
+  --glass-fill: linear-gradient(145deg, #2b2b49, #111a29 77%);
+}
+
+.d360-feature-panel:target {
+  outline: 2px solid var(--glass-rim);
+  outline-offset: 3px;
+}
+
+.d360-feature-rollout {
+  background: linear-gradient(105deg, #193448, #141d35);
+}
+
+.d360-editorial-cta {
+  padding: clamp(1.4rem, 4.5vw, 4.25rem);
+  background:
+    radial-gradient(ellipse at 95% 4%, #8de9dd, transparent 52%),
+    linear-gradient(135deg, #edfbfe 5%, #d6e6f5 82%);
+  color: #101e30;
+}
+
+.d360-editorial-cta p {
+  color: #29465d;
+}
+
+.d360-marketing .d360-editorial-cta a:focus-visible,
+.d360-marketing .d360-solution-grid > li:nth-child(3n + 1) a:focus-visible {
+  outline-color: #09749c;
+}
+
+@media (min-width: 900px) {
+  .d360-solution-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .d360-solution-grid > li {
+    grid-column: span 5;
+  }
+
+  .d360-solution-grid > li:nth-child(3n + 1) {
+    grid-column: span 7;
+  }
+}
+
+@media (max-width: 639px) {
+  .d360-feature-signal {
+    aspect-ratio: 2;
+  }
+}
+
+.d360-workflow {
+  border-block: 1px solid #8fc2e319;
+  background: #0b1421;
+}
+
+.d360-workflow-card {
+  --glass-solid: #142030;
+  --glass-fill: linear-gradient(160deg, #1a2b3d, #111a28);
+  --glass-rim: #8ee0ffab;
+}
+
+.d360-workflow-card[data-accent="1"] {
+  --glass-rim: #8ff2d0ad;
+}
+
+.d360-workflow-card[data-accent="2"] {
+  --glass-rim: #d8c8ffa8;
+}
+
+.d360-disclosure {
+  border-radius: .85rem;
+}
+
+.d360-disclosure summary {
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+}
+
+.d360-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.d360-disclosure[open] summary svg {
+  rotate: 180deg;
+}
+
+.d360-marketing :is(a, summary):focus-visible {
+  outline: 2px solid #a2e9ff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d360-route-card {
+    transition: none;
+  }
+}
+
 .d360-marketing-horizon::before,
 .d360-workspace::before {
   content: "";

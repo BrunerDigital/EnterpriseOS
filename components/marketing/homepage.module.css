@@ -1,0 +1,492 @@
+.hero,
+.workflowSection,
+.productSection,
+.walkthrough {
+  padding: clamp(3rem, 6vw, 6rem) clamp(1rem, 3.5vw, 3rem);
+}
+
+.hero {
+  padding-bottom: 1.75rem;
+  background:
+    radial-gradient(ellipse at 79% 57%, #0b3546 0%, transparent 37%),
+    radial-gradient(ellipse at 96% 7%, #162a55 0%, transparent 34%),
+    linear-gradient(#050a14, #060c18);
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(1.3rem, 3.3vw, 3.5rem);
+}
+
+.headline,
+.sectionTitle {
+  color: #f0f7ff;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.headline {
+  font-size: clamp(3.75rem, 6.2vw, 6.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.075em;
+}
+
+.headline span { display: block; color: #9bf2dd; }
+
+.heroCopy > p,
+.productCopy > p,
+.sectionHeader p {
+  max-width: 53ch;
+  margin-top: 1.35rem;
+  color: #c9d6e5;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1.75rem 1.25rem;
+}
+
+.primaryAction {
+  min-height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: 100vmax;
+  background: linear-gradient(102deg, #aef5e4, #88ddfa);
+  color: #061622;
+  font-weight: 750;
+  box-shadow: none;
+}
+
+.primaryAction:hover { background: #b6f4f7; }
+
+.secondaryAction {
+  border-radius: 100vmax;
+  border-color: #688399;
+  background: #081425;
+  color: #ecf7ff;
+  font-weight: 700;
+}
+
+.secondaryAction:hover { background: #1b3347; }
+
+.inlineLink,
+.workflowFootnote a {
+  color: #a2eaf6;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+}
+
+.inlineLink:hover,
+.workflowFootnote a:hover { color: #e4fbff; }
+
+.heroVisual {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  min-height: 25rem;
+  aspect-ratio: 1.26;
+}
+
+.heroOrbit {
+  position: absolute;
+  z-index: -1;
+  overflow: hidden;
+  inset: 0 -6% 0 -5%;
+  border-radius: clamp(1.5rem, 3vw, 3.5rem);
+  background:
+    linear-gradient(117deg, #050a1480 3%, #050a1400 39%),
+    repeating-linear-gradient(90deg, transparent 0 4.5rem, #8de3ef13 4.5rem calc(4.5rem + 1px)),
+    radial-gradient(ellipse at 56% 52%, #23758d 0%, #0c3146 30%, #081525 60%, #060c18 75%);
+  mask-image: linear-gradient(90deg, transparent, #000 12% 93%, transparent);
+}
+
+.heroOrbit::before,
+.heroOrbit::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.heroOrbit::before {
+  inset: 0;
+  background:
+    var(--d360-orb-image, url("/brand/artwork/signal-orb.webp")) 55% 49% / 71% auto no-repeat,
+    var(--d360-horizon-image, url("/brand/artwork/wireframe-horizon.webp")) center 64% / 112% auto no-repeat;
+  background-blend-mode: screen;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse, #000 28%, #000c 56%, transparent 76%);
+}
+
+.heroOrbit::after {
+  inset: 57% -25% -33%;
+  transform: rotate(-10deg);
+  border-radius: 50%;
+  border-top: 2px solid #83f1efb5;
+  background: radial-gradient(ellipse at top, #39cbd995 0%, transparent 37%);
+  box-shadow: 0 -0.35rem 2rem #36cabac9, 0 -0.5rem 6rem #3282f5b0;
+  mask-image: radial-gradient(ellipse at 50% 0, #000 24%, #0008 54%, transparent 74%);
+}
+
+.orbitLinks {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  align-items: start;
+  justify-items: start;
+  gap: 1rem;
+  padding: clamp(0.65rem, 3vw, 2.5rem) 0;
+}
+
+.orbitLinks a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid #6999bd82;
+  border-radius: 100vmax;
+  padding: 0.45rem 0.85rem;
+  background: #071323eb;
+  color: #eaf6ff;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.orbitLinks a:nth-child(even) { justify-self: end; }
+.orbitLinks a:nth-child(n+3) { align-self: end; }
+.orbitLinks a:hover { border-color: #a0edea; background: #163349; }
+.orbitLinks a span { width: 0.36rem; height: 0.36rem; border-radius: 50%; background: #8beed9; box-shadow: 0 0 0.7rem #72f7ea; }
+.orbitLinks a svg { color: #a3e4f3; }
+
+.productSection {
+  background:
+    radial-gradient(ellipse at 66% 0%, #153648 0%, transparent 40%),
+    #07101d;
+}
+
+.productBand {
+  display: grid;
+  grid-template-columns: minmax(13.5rem, 0.67fr) minmax(0, 1.33fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  border: 1px solid #d9fffa;
+  border-radius: clamp(1.45rem, 5vw, 4.5rem);
+  padding: clamp(1rem, 4vw, 3.5rem);
+  background:
+    radial-gradient(ellipse at 93% 84%, #67cbdf 0%, transparent 52%),
+    radial-gradient(ellipse at 70% 115%, #9ff2d6 12%, transparent 53%),
+    #e5f6fb;
+}
+
+.productCopy .sectionTitle { color: #101c30; }
+.productCopy > p { color: #293f51; }
+.productCopy .inlineLink { margin-top: 0.85rem; color: #103c50; }
+.productCopy .inlineLink:hover { color: #081b2a; }
+.productCopy .inlineLink:focus-visible { outline: 2px solid #124659; outline-offset: 3px; }
+
+.productPreview {
+  min-width: 0;
+  border: 1px solid #548898;
+  padding: clamp(0.35rem, 1.2vw, 0.8rem);
+  border-radius: 1.4rem;
+  background: linear-gradient(145deg, #20364d, #0d1b2d 38%, #152f37);
+  box-shadow: 0 2rem 5rem #030a14a0, 0 0 3.5rem #6cdaef1a;
+}
+
+.teamRail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.65rem;
+  margin-top: clamp(2rem, 5vw, 5rem);
+  border-top: 1px solid #819db456;
+  padding-top: 1.25rem;
+}
+
+.teamRail > p { color: #b1c8da; font-size: 0.875rem; }
+
+.teamRail ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.35rem;
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+
+.teamRail li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #e3edf7;
+  font-size: 0.875rem;
+}
+
+.teamRail svg { color: #a0dbea; }
+
+.workflowSection {
+  border-block: 1px solid #819db42b;
+  background: linear-gradient(165deg, #060d19 30%, #102b3e 90%);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.sectionHeader > div { min-width: 0; }
+
+.sectionTitle {
+  max-width: 21ch;
+  font-size: clamp(2.1rem, 4.35vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.06em;
+}
+
+.workflows {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(12rem, auto);
+  gap: 0.75rem;
+  margin-top: clamp(1.35rem, 3vw, 2.5rem);
+  list-style: none;
+  padding: 0;
+}
+
+.workflows li:first-child { grid-column: span 5; grid-row: span 2; }
+.workflows li:nth-child(2) { grid-column: span 4; }
+.workflows li:nth-child(3) { grid-column: span 3; }
+.workflows li:last-child { grid-column: span 7; }
+
+.workflowCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: clamp(1.1rem, 2vw, 2rem);
+  height: 100%;
+  min-height: 8.5rem;
+  padding: clamp(0.9rem, 2vw, 1.65rem);
+  border: 1px solid #688ba35c;
+  border-radius: clamp(1rem, 2.3vw, 2rem);
+  color: #eaf5ff;
+  background: #101f32;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.workflows li:first-child .workflowCard {
+  background:
+    linear-gradient(0deg, #070f1e 6%, #071120ed 28%, transparent 64%),
+    linear-gradient(130deg, #10325175, transparent 36%),
+    var(--d360-wave-image, url("/brand/artwork/particle-wave.webp")) center 60% / cover no-repeat,
+    #0a1529;
+}
+
+.workflows li:nth-child(2) .workflowCard {
+  background: radial-gradient(ellipse at 110% -55%, #ebffff 2%, transparent 75%), #a7f1df;
+  color: #122933;
+}
+
+.workflows li:nth-child(3) .workflowCard {
+  background: radial-gradient(ellipse at 15% 4%, #255579 0%, #11253c 59%);
+}
+
+.workflows li:last-child .workflowCard {
+  background:
+    linear-gradient(90deg, #dfeff8, #dfeff8 43%, #dfeff8ca 69%, #dfeff857),
+    var(--d360-horizon-image, url("/brand/artwork/wireframe-horizon.webp")) center 56% / cover no-repeat,
+    #dfeff8;
+  color: #10263a;
+}
+
+.workflowCard:hover,
+.workflowCard:focus-visible {
+  border-color: #a3e8f2;
+  background-color: #152c41;
+}
+
+.workflows li:nth-child(2n) .workflowCard:is(:hover, :focus-visible) { border-color: #34627c; }
+.workflowCard > div { grid-column: 1 / -1; align-self: end; }
+
+.workflowIcon {
+  display: grid;
+  width: 2.7rem;
+  height: 2.7rem;
+  place-items: center;
+  border: 1px solid #92e7f051;
+  border-radius: 0.8rem;
+  background: #101e2e;
+  color: #a7edf6;
+}
+
+.workflowCard > svg { grid-column: 2; grid-row: 1; margin-top: 0.65rem; color: #a7edf6; }
+.workflowCard h3 { font-size: clamp(1.15rem, 2.2vw, 1.8rem); font-weight: 700; letter-spacing: -0.03em; }
+.workflows li:first-child .workflowCard h3 { font-size: clamp(1.8rem, 3.5vw, 3.3rem); line-height: 1.04; }
+.workflowCard p { max-width: 39ch; margin-top: 0.35rem; color: #bdcfde; line-height: 1.55; }
+.workflows li:nth-child(2n) .workflowCard p { color: #253f4c; }
+.workflows li:nth-child(2n) .workflowCard > svg { color: #163d58; }
+.workflows li:nth-child(2n) .workflowIcon { border-color: #3969878a; background: #122d3d; color: #d5f7fe; }
+.workflowFootnote { margin-top: 1.35rem; color: #b1c8da; font-size: 0.875rem; }
+
+.walkthrough {
+  scroll-margin-top: 5rem;
+  background:
+    radial-gradient(ellipse at 79% 15%, #1b3b4e 0%, transparent 50%),
+    linear-gradient(105deg, #0c1928f7 18%, #0c1928c9 62%, #0c1928db),
+    var(--d360-wave-image) right 30% / min(75%, 60rem) auto no-repeat,
+    #0c1928;
+}
+
+.expectations,
+.form {
+  border: 1px solid #5a7e99a1;
+  border-radius: 1.15rem;
+  background: #142538;
+  padding: clamp(1rem, 2.6vw, 1.9rem);
+}
+
+.expectations { margin-top: 1.5rem; }
+.expectations h3,
+.form h3 { color: #f0f7ff; font-size: clamp(1.2rem, 2.3vw, 1.6rem); font-weight: 700; letter-spacing: -0.025em; }
+.expectations dl { display: grid; gap: 0.85rem; margin-top: 1rem; }
+.expectations dl > div { display: flex; gap: 0.65rem; align-items: flex-start; }
+.expectations svg { color: #91efd8; margin-top: 0.2rem; }
+.expectations dt { color: #ecf6ff; font-weight: 650; }
+.expectations dd { margin-top: 0.15rem; color: #c3d2e4; font-size: 0.9rem; line-height: 1.5; }
+
+.form {
+  background: linear-gradient(150deg, #172b3e, #0f1c2d 68%);
+  box-shadow: 0 1.5rem 4rem #030a1450;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+}
+
+.formGrid > :last-child { grid-column: 1 / -1; }
+
+.formField {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+  color: #e4edf6;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.formField :is(input, select) {
+  min-height: 2.75rem;
+  border-color: #6487a0;
+  background-color: #0a1726;
+}
+
+.disclosure {
+  border: 1px solid #54728a;
+  border-radius: 0.75rem;
+  background-color: #111f32;
+}
+
+.disclosure summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.95rem;
+  color: #ecf5ff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.disclosure summary::-webkit-details-marker { display: none; }
+.disclosure summary svg { flex-shrink: 0; }
+.disclosure[open] summary svg { transform: rotate(180deg); }
+.disclosure p { padding: 0 0.95rem 0.9rem; color: #c6d5e7; font-size: 0.875rem; line-height: 1.6; }
+
+.optionalFields {
+  display: grid;
+  gap: 0.85rem;
+  margin-inline: 0.95rem;
+  border-top: 1px solid #54728a80;
+  padding-block: 0.8rem 0.95rem;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  color: #d2deec;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.hero :where(a, button):focus-visible,
+.workflowSection a:focus-visible,
+.disclosure summary:focus-visible,
+.form :where(input, select, button):focus-visible {
+  outline: 2px solid #a3e8f2;
+  outline-offset: 3px;
+}
+
+@media (max-width: 62rem) {
+  .heroGrid { grid-template-columns: minmax(0, 1fr); }
+  .headline { max-width: 16ch; }
+  .heroVisual { justify-self: stretch; width: min(100%, 40rem); margin-inline: auto; }
+  .productBand { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 47rem) {
+  .heroVisual { min-height: 0; }
+  .workflows { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; }
+  .workflows li:first-child { grid-column: 1 / -1; grid-row: auto; }
+  .workflows li:nth-child(n+2) { grid-column: auto; }
+  .workflows li:last-child { grid-column: 1 / -1; }
+  .workflows li:first-child .workflowCard { min-height: 14rem; }
+  .workflowCard { min-height: 9rem; }
+}
+
+@media (max-width: 37rem) {
+  .workflows { grid-template-columns: minmax(0, 1fr); }
+  .workflows li:nth-child(n) { grid-column: auto; grid-row: auto; }
+}
+
+@media (max-width: 31rem) {
+  .heroActions > a { flex: 1 0 100%; }
+  .headline { font-size: clamp(2.8rem, 11.6vw, 3.65rem); }
+  .formGrid { grid-template-columns: minmax(0, 1fr); }
+  .heroOrbit { inset: 0 -3%; }
+  .orbitLinks { gap: 0.35rem; padding-block: 0; }
+  .orbitLinks a { padding-inline: 0.58rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflowCard { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .primaryAction,
+  .secondaryAction { border-color: ButtonText; }
+}

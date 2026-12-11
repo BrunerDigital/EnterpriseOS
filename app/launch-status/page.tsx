@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { MarketingShell } from "@/components/marketing/marketing-shell";
 import { launchReadiness } from "@/lib/launch-readiness";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Private launch and availability",
@@ -10,13 +12,43 @@ export const metadata: Metadata = {
 };
 
 export default function LaunchStatusPage() {
-  return <MarketingShell><main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-    <p className="text-sm font-semibold uppercase tracking-widest text-emerald-300">{launchReadiness.phase} · Reviewed November 4, 2026</p>
-    <h1 className="mt-4 max-w-4xl text-4xl font-semibold sm:text-5xl">A clear view of what is available.</h1>
-    <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">{launchReadiness.summary}</p>
-    <div className="mt-10 grid gap-4 md:grid-cols-2">{launchReadiness.capabilities.map(item => <article key={item.name} className="glass-panel p-panel">
-      <p className="text-sm font-semibold text-emerald-300">{item.status}</p><h2 className="mt-2 text-xl font-semibold">{item.name}</h2><p className="mt-3 text-sm leading-7 text-slate-300">{item.detail}</p>
-    </article>)}</div>
-    <section className="mt-12 rounded-xl border border-blue-400/25 bg-blue-400/10 p-6 sm:p-8"><h2 className="text-2xl font-semibold">Start with the workflow you need.</h2><p className="mt-3 max-w-3xl leading-7 text-slate-300">Tell us about your business, existing tools, and the first problem you want to solve. We will discuss fit, implementation, and commercial scope before a rollout. Illustrative screens and sample metrics show the intended experience; they are not customer results.</p><div className="mt-6 flex flex-wrap gap-5"><Link className="font-semibold text-emerald-300 underline underline-offset-4" href="/demo">Request a walkthrough</Link><Link className="font-semibold underline underline-offset-4" href="/brunerdigital">Explore BrunerDigital services</Link><Link className="underline underline-offset-4" href="/login">Existing user sign-in</Link></div></section>
-  </main></MarketingShell>;
+  return (
+    <MarketingShell>
+      <main className="d360-page-hero px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-7 lg:grid-cols-[1.1fr_.85fr] lg:items-center">
+            <div>
+              <p className="mb-4 text-sm font-semibold text-emerald-200">{launchReadiness.phase} · Reviewed November 4, 2026</p>
+              <h1 className="d360-display max-w-[17ch]">A clear view of what is available.</h1>
+              <p className="mt-5 max-w-[50ch] text-base leading-7 text-slate-300 sm:text-lg">{launchReadiness.summary}</p>
+            </div>
+            <section className="d360-overview-card glass-panel p-panel">
+              <h2 className="text-xl font-semibold tracking-tight">Start with the workflow you need.</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-300">Tell us about your business, existing tools, and the first problem you want to solve. We will discuss fit, implementation, and commercial scope before a rollout.</p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Button asChild className="min-h-11 rounded-full bg-sky-400 text-slate-950 hover:bg-sky-300">
+                  <Link href="/demo">Request a walkthrough <ArrowRight className="size-4" aria-hidden="true" /></Link>
+                </Button>
+                <Link className="d360-inline-link" href="/login">Existing user sign-in</Link>
+              </div>
+            </section>
+          </div>
+          <section className="mt-12" aria-labelledby="availability-heading">
+            <h2 id="availability-heading" className="text-3xl font-semibold tracking-tight">Availability by capability</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Illustrative screens use sample data to show the intended experience.</p>
+            <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {launchReadiness.capabilities.map((item, index) => (
+                <article key={item.name} className="d360-workflow-card glass-panel p-panel" data-accent={index % 3}>
+                  <p className="text-sm font-semibold text-emerald-200">{item.status}</p>
+                  <h3 className="mt-2 text-xl font-semibold">{item.name}</h3>
+                  <p className="mt-3 text-sm leading-6 text-slate-300">{item.detail}</p>
+                </article>
+              ))}
+            </div>
+            <Link className="d360-inline-link mt-5" href="/brunerdigital">Explore BrunerDigital services <ArrowRight className="size-4" aria-hidden="true" /></Link>
+          </section>
+        </div>
+      </main>
+    </MarketingShell>
+  );
 }

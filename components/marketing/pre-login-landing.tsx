@@ -8,20 +8,18 @@ import {
   Building2,
   CalendarClock,
   Check,
+  ChevronDown,
   CreditCard,
   FileText,
   Home,
   Landmark,
   Layers3,
-  Mail,
   MessageSquare,
   Palette,
   Play,
   Rocket,
-  ShieldCheck,
   Sparkles,
   Star,
-  TrendingUp,
   Users,
   Workflow,
   Wrench
@@ -30,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MarketingShell, ProductMockup } from "@/components/marketing/marketing-shell";
 import { cn } from "@/lib/utils";
+import styles from "./homepage.module.css";
 
 const trustSegments = [
   { label: "Marketing Agencies", icon: Building2 },
@@ -41,10 +40,17 @@ const trustSegments = [
 ];
 
 const growthCards = [
-  { title: "Capture & Convert", body: "High-converting funnels, forms, landing pages, and lead routing built for speed.", icon: MessageSquare, tone: "from-blue-500 to-cyan-400" },
-  { title: "Nurture & Engage", body: "Two-way conversations across SMS, email, and social in a unified inbox.", icon: Users, tone: "from-emerald-500 to-teal-300" },
-  { title: "Automate & Scale", body: "Visual workflows and AI automation that save time and drive results.", icon: Workflow, tone: "from-emerald-500 to-sky-400" },
-  { title: "Operate & Grow", body: "Reporting, reputation, billing, portals, and more in one place.", icon: BarChart3, tone: "from-violet-500 to-blue-400" }
+  { title: "Capture & Convert", body: "Collect inquiries through forms, funnels, and landing pages, then route them to the right place.", icon: MessageSquare, href: "/features/funnel-builder" },
+  { title: "Nurture & Engage", body: "Follow up across SMS, email, and social from one conversation queue.", icon: Users, href: "/features/conversations" },
+  { title: "Automate & Scale", body: "Use visual workflows and AI assistance to hand off repeatable work.", icon: Workflow, href: "/features/ai-automation" },
+  { title: "Operate & Grow", body: "Connect reporting, reputation, billing, and client portals to the customer journey.", icon: BarChart3, href: "/features/reporting" }
+];
+
+const productLinks = [
+  { label: "CRM", href: "/features/crm" },
+  { label: "Conversations", href: "/features/conversations" },
+  { label: "Automation", href: "/features/ai-automation" },
+  { label: "Reporting", href: "/features/reporting" }
 ];
 
 const aiCards = [
@@ -62,11 +68,11 @@ const agencyChecks = [
 ];
 
 const launchSteps = [
-  ["1. Onboard", "Guided setup and platform training."],
-  ["2. Configure", "Brand, team, workflows, and integrations."],
-  ["3. Import & Connect", "Bring in data and connect tools."],
-  ["4. Launch", "Go live and grow with confidence."],
-  ["5. Scale", "Optimize, automate, and increase impact."]
+  ["Onboard", "Guided setup and platform training."],
+  ["Configure", "Brand, team, workflows, and integrations."],
+  ["Import & Connect", "Bring in data and connect tools."],
+  ["Launch", "Go live when your workflow is ready."],
+  ["Scale", "Review what’s working and expand to more workflows."]
 ];
 
 const launchMetrics = [
@@ -92,9 +98,9 @@ const objectionCards = [
 
 const faqItems = [
   ["Who is Digital360 best for?", "Agencies, local service businesses, franchises, multi-location teams, consultants, and operators who need one connected growth workspace."],
-  ["Is this ready for public demos?", "Yes. The public site, onboarding flow, protected app shell, demo data, Supabase-backed lead capture, branded domain, and launch assets are live."],
+  ["Can I see the product during private launch?", "You can explore sample data in a guided walkthrough. We’ll discuss the workflow you want to see and confirm what’s available for your rollout."],
   ["What still needs credentials?", "SMTP, Stripe, Twilio, SendGrid or Mailgun, Google Calendar, Meta, Google Business Profile, and OpenAI can be connected as production credentials are issued."],
-  ["What should we launch first?", "Start with a demo/audit CTA, capture launch interest, book consults, and use the onboarding console to configure the first real workspace."]
+  ["What should our team launch first?", "Start with one workflow, such as capturing inquiries or booking consultations. Use the onboarding console to plan and configure your first workspace."]
 ];
 
 export function PreLoginLanding() {
@@ -103,99 +109,98 @@ export function PreLoginLanding() {
   return (
     <MarketingShell home>
       <main>
-        <section className="d360-landing-hero px-4 pb-9 pt-12 sm:px-6 lg:px-8 lg:pt-10">
-          <div className="mx-auto grid max-w-7xl items-center gap-3 md:grid-cols-[1.05fr_minmax(0,1fr)] lg:gap-8">
-            <div>
-              <h1 className="max-w-3xl text-[clamp(2.65rem,5vw,4.75rem)] font-semibold leading-[1.03] tracking-[-.045em] text-white">
-                Your growth operating system,
-                <span className="d360-spectrum-text block w-fit">
-                  fully connected.
-                </span>
+        <section className={styles.hero} aria-labelledby="home-heading">
+          <div className={cn(styles.heroGrid, "mx-auto max-w-7xl")}>
+            <div className={styles.heroCopy}>
+              <h1 id="home-heading" className={styles.headline}>
+                From inquiry <span>to next action.</span>
               </h1>
-              <p className="mt-6 max-w-xl text-base leading-7 text-slate-300 md:text-lg">
-                CRM, automation, conversations, calendars, funnels, reputation, reporting, billing, portals, and AI, everything your business needs in one platform.
+              <p>
+                Connect your CRM, conversations, scheduling, and follow-up in one workspace. Bring funnels, reviews, reporting, billing, client portals, and AI assistance into the same customer journey.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button asChild size="lg" className="bg-blue-600 text-white shadow-[0_0_32px_rgba(37,99,235,.34)] hover:bg-blue-500">
+              <div className={styles.heroActions}>
+                <Button asChild size="lg" className={styles.primaryAction}>
                   <Link href={demoHref}>
-                    Book a demo
+                    Request a walkthrough
                     <ArrowRight className="size-4" />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="border-white/15 bg-white/[0.04] text-white hover:bg-white/[0.08]">
+                <Button asChild size="lg" variant="outline" className={styles.secondaryAction}>
                   <Link href="/onboarding">
-                    See it in action
+                    Explore onboarding
                     <Play className="size-4" />
                   </Link>
                 </Button>
               </div>
-              <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
-                {["Built for agencies", "Business workspace vision", "Private launch", "Guided walkthroughs"].map((item) => (
-                  <div key={item} className="flex items-center gap-2 text-xs font-medium text-slate-300">
-                    <span className="flex size-4 items-center justify-center rounded-full border border-emerald-400/45 text-emerald-300">
-                      <Check className="size-3" />
-                    </span>
-                    {item}
-                  </div>
-                ))}
-              </div>
+              <Link className={styles.inlineLink} href="/launch-status">
+                View private-launch availability <ArrowRight className="size-4" />
+              </Link>
             </div>
-            <div className="d360-signal-art d360-landing-art" aria-hidden="true" />
+            <div className={styles.heroVisual}>
+              <div className={styles.heroOrbit} aria-hidden="true" />
+              <nav className={styles.orbitLinks} aria-label="Explore Digital360 capabilities">
+                {productLinks.map(({ label, href }) => (
+                  <Link key={href} href={href}>
+                    <span aria-hidden="true" />{label}
+                    <ArrowRight className="size-3" aria-hidden="true" />
+                  </Link>
+                ))}
+              </nav>
+            </div>
           </div>
 
-          <div className="d360-team-rail mx-auto max-w-7xl pt-6">
-            <p className="text-center text-sm text-slate-400">Designed with these teams in mind.</p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-slate-200">
+          <div className={cn(styles.teamRail, "mx-auto max-w-7xl")}>
+            <p>Designed for</p>
+            <ul role="list">
               {trustSegments.map(({ label, icon: Icon }) => (
-                <div key={label} className="flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/50 px-3 py-2 text-sm">
-                  <Icon className="size-4 shrink-0 text-sky-300" aria-hidden="true" />
+                <li key={label}>
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
                   <span>{label}</span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
-        <section className="d360-wave-panel border-y border-white/10 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[.92fr_minmax(0,1.08fr)] lg:items-center">
-            <div>
-              <div className="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-300">Plan your first workflow</div>
-              <h2 className="mt-3 text-3xl font-semibold tracking-normal text-white md:text-4xl">See where your growth stack is leaking before another lead goes cold.</h2>
-              <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-300 md:text-base">
-                Book a Digital360 rollout walkthrough and we will map your current lead capture, follow-up, calendar, reviews, reporting, and client portal gaps into a launch plan.
-              </p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                {launchMetrics.map(([value, label]) => (
-                  <div key={value} className="glass-inset p-inset">
-                    <div className="text-lg font-semibold text-cyan-200">{value}</div>
-                    <p className="mt-2 text-xs leading-5 text-slate-300">{label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <ProductMockup compact />
-          </div>
-        </section>
-
-        <section className="border-y border-white/10 bg-[#07111f]/44 px-4 py-12 sm:px-6 lg:px-8">
+        <section className={styles.workflowSection} aria-labelledby="workflow-heading">
           <div className="mx-auto max-w-7xl">
-            <SectionTitle
-              title={<>Everything <span className="bg-gradient-to-r from-emerald-300 to-blue-500 bg-clip-text text-transparent">connected.</span> Everything aligned.</>}
-              body="Our product direction connects the customer journey. These capability areas are being developed and must be confirmed against the current availability page."
-            />
-            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {growthCards.map((card, index) => {
-                const Icon = card.icon;
-                return (
-                  <article key={card.title} className={cn("d360-edge glass-panel p-panel", (index === 0 || index === 3) && "xl:col-span-2")}>
-                    <div className={cn("flex size-11 items-center justify-center rounded-md bg-gradient-to-br text-white shadow-[0_0_26px_rgba(37,99,235,.24)]", card.tone)}>
-                      <Icon className="size-5" />
-                    </div>
-                    <h3 className="mt-5 text-base font-semibold text-white">{card.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-400">{card.body}</p>
-                  </article>
-                );
-              })}
+            <div className={styles.sectionHeader}>
+              <div>
+                <h2 id="workflow-heading" className={styles.sectionTitle}>One workspace for the handoffs that matter.</h2>
+                <p>Explore the workflows Digital360 is building around the customer journey.</p>
+              </div>
+              <Link href="/features" className={styles.inlineLink}>
+                Browse all features <ArrowRight className="size-4" />
+              </Link>
+            </div>
+            <ul className={styles.workflows} role="list">
+              {growthCards.map(({ title, body, icon: Icon, href }) => (
+                <li key={href}>
+                  <Link href={href} className={styles.workflowCard}>
+                    <span className={styles.workflowIcon}><Icon className="size-5" aria-hidden="true" /></span>
+                    <div><h3>{title}</h3><p>{body}</p></div>
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className={styles.workflowFootnote}>
+              Planning a rollout? <Link href="/launch-status">Check current feature availability.</Link>
+            </p>
+          </div>
+        </section>
+
+        <section className={styles.productSection} aria-labelledby="product-heading">
+          <div className={cn(styles.productBand, "mx-auto max-w-7xl")}>
+            <div className={styles.productCopy}>
+              <h2 id="product-heading" className={styles.sectionTitle}>See the work behind every next step.</h2>
+              <p>Follow a sample workspace from new inquiries and appointments through pipeline activity and reporting.</p>
+              <Link href="/onboarding" className={styles.inlineLink}>
+                Explore onboarding <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className={styles.productPreview}>
+              <ProductMockup compact />
             </div>
           </div>
         </section>
@@ -281,23 +286,30 @@ export function PreLoginLanding() {
           </div>
         </section>
 
-        <section id="demo" className="border-b border-white/10 bg-[#061426]/46 px-4 py-12 sm:px-6 lg:px-8">
+        <section id="demo" className={styles.walkthrough} aria-labelledby="walkthrough-heading">
           <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-md border border-emerald-400/20 bg-emerald-400/10 px-3 py-2 text-sm font-semibold text-emerald-200">
-                <TrendingUp className="size-4" />
-                Launch window open
-              </div>
-              <h2 className="mt-5 text-3xl font-semibold tracking-normal text-white md:text-5xl">Book the walkthrough. Leave with the rollout map.</h2>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400 md:text-base">
-                We will review your current stack, identify the biggest lead-to-revenue leaks, and show how Digital360 can become the connected operating system for your team or clients.
+              <h2 id="walkthrough-heading" className={styles.sectionTitle}>Plan your first workflow.</h2>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
+                We’ll review your current tools, illustrate a workflow with sample data, and discuss what your team would need for a rollout.
               </p>
+              <div className={styles.expectations}>
+                <h3>What to expect</h3>
+                <dl>
+                  {launchMetrics.map(([title, body]) => (
+                    <div key={title}>
+                      <Check className="size-4 shrink-0" aria-hidden="true" />
+                      <div><dt>{title}</dt><dd>{body}</dd></div>
+                    </div>
+                  ))}
+                </dl>
+              </div>
               <div className="mt-6 grid gap-3">
                 {objectionCards.map((card) => (
-                  <div key={card.title} className="glass-panel p-4">
-                    <h3 className="font-semibold text-white">{card.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-400">{card.body}</p>
-                  </div>
+                  <details key={card.title} className={styles.disclosure}>
+                    <summary>{card.title}<ChevronDown className="size-4" aria-hidden="true" /></summary>
+                    <p>{card.body}</p>
+                  </details>
                 ))}
               </div>
             </div>
@@ -331,8 +343,8 @@ export function PreLoginLanding() {
               <div className="glass-inset p-card text-center">
                 <p className="text-sm text-slate-300">Start with a scoped conversation</p>
                 <div className="mt-2 text-2xl font-semibold text-emerald-300">Private access</div>
-                <Button asChild className="mt-6 w-full bg-blue-600 text-white hover:bg-blue-500">
-                  <Link href={demoHref}>Book a demo</Link>
+                <Button asChild className={cn(styles.primaryAction, "mt-6 w-full")}>
+                  <Link href={demoHref}>Request a walkthrough</Link>
                 </Button>
               </div>
             </div>
@@ -343,15 +355,15 @@ export function PreLoginLanding() {
           <div className="mx-auto max-w-7xl">
             <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
               <div>
-                <h2 className="text-3xl font-semibold tracking-normal text-white md:text-4xl">Launch questions, answered.</h2>
+                <h2 className={styles.sectionTitle}>Launch questions, answered.</h2>
                 <p className="mt-4 text-sm leading-6 text-slate-300">Explore the product direction and discuss the first workflow you need. Current availability and implementation requirements are documented before a rollout.</p>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid content-start gap-3">
                 {faqItems.map(([question, answer]) => (
-                  <article key={question} className="glass-panel p-panel">
-                    <h3 className="font-semibold text-white">{question}</h3>
-                    <p className="mt-3 text-sm leading-6 text-slate-400">{answer}</p>
-                  </article>
+                  <details key={question} className={styles.disclosure}>
+                    <summary>{question}<ChevronDown className="size-4" aria-hidden="true" /></summary>
+                    <p>{answer}</p>
+                  </details>
                 ))}
               </div>
             </div>
@@ -427,10 +439,9 @@ function BrandControlPanel() {
 
 function LaunchDemoForm() {
   const fields = [
-    ["name", "Name", "text", "Brittany Blakely"],
-    ["email", "Work email", "email", "you@company.com"],
-    ["company", "Company", "text", "Company name"],
-    ["phone", "Phone", "tel", "(555) 555-0199"]
+    ["name", "Name", "text", "Your name", "name"],
+    ["company", "Company", "text", "Company name", "organization"],
+    ["email", "Work email", "email", "you@company.com", "email"]
   ];
 
   return (
@@ -440,65 +451,67 @@ function LaunchDemoForm() {
       action="/api/leads"
       data-source="Digital360 public launch demo"
       data-thank-you="/demo/thank-you/"
-      className="glass-panel glass-panel-featured p-panel"
+      className={styles.form}
+      aria-labelledby="launch-demo-title"
     >
       <input className="hidden" name="website" tabIndex={-1} autoComplete="off" />
       <input type="hidden" name="source" value="Digital360 public launch demo" />
       <input type="hidden" name="thank_you_path" value="/demo/thank-you/" />
-      <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-blue-600 text-white">
-          <Mail className="size-5" />
-        </span>
-        <div>
-          <h2 className="text-xl font-semibold text-white">Request your launch walkthrough</h2>
-          <p className="mt-1 text-sm text-slate-400">Your request is captured with source and UTM attribution.</p>
-        </div>
-      </div>
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        {fields.map(([name, label, type, placeholder]) => (
-          <label key={name} className="grid gap-2 text-sm font-medium text-slate-300">
-            {label}
+      <h3 id="launch-demo-title">Request a walkthrough</h3>
+      <p className="mt-2 text-sm text-slate-300">Required fields are marked with an asterisk.</p>
+      <div className={styles.formGrid}>
+        {fields.map(([name, label, type, placeholder, autoComplete]) => (
+          <label key={name} className={styles.formField}>
+            <span>{label} <span aria-hidden="true">*</span></span>
             <Input
               name={name}
               type={type}
-              required={["name", "email", "company"].includes(name)}
+              required
               placeholder={placeholder}
+              autoComplete={autoComplete}
             />
           </label>
         ))}
       </div>
-      <label className="mt-4 grid gap-2 text-sm font-medium text-slate-300">
-        What do you want to improve first?
-        <select name="launch_goal" className="d360-field min-h-11 w-full rounded-md border px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm" defaultValue="">
-          <option value="" disabled>Choose one</option>
-          <option>Capture more leads</option>
-          <option>Respond faster</option>
-          <option>Book more appointments</option>
-          <option>Improve reporting</option>
-          <option>Package a white-label client offer</option>
-        </select>
-      </label>
-      <label className="mt-4 grid gap-2 text-sm font-medium text-slate-300">
-        Current tools
-        <Input name="current_stack" placeholder="CRM, calendar, email/SMS, reporting tools" />
-      </label>
-      <div className="mt-5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 p-4 text-sm leading-6 text-emerald-100">
-        <div className="flex gap-3">
-          <ShieldCheck className="mt-0.5 size-5 shrink-0" />
-          <span>We will use this to prepare your walkthrough and map the highest-impact rollout path.</span>
+      <details className={cn(styles.disclosure, "mt-4")}>
+        <summary>
+          Add workflow details
+          <span className="ml-auto text-xs font-medium text-slate-300">Optional</span>
+          <ChevronDown className="size-4" aria-hidden="true" />
+        </summary>
+        <div className={styles.optionalFields}>
+          <label className={styles.formField}>
+            What do you want to improve first?
+            <select name="launch_goal" className="d360-field min-h-11 w-full rounded-md border px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm" defaultValue="">
+              <option value="">Choose one</option>
+              <option>Capture more leads</option>
+              <option>Respond faster</option>
+              <option>Book more appointments</option>
+              <option>Improve reporting</option>
+              <option>Package a white-label client offer</option>
+            </select>
+          </label>
+          <label className={styles.formField}>
+            Current tools
+            <Input name="current_stack" placeholder="CRM, calendar, email/SMS, reporting tools" />
+          </label>
+          <label className={styles.formField}>
+            Phone
+            <Input name="phone" type="tel" placeholder="(555) 555-0199" autoComplete="tel" />
+          </label>
         </div>
-      </div>
-      <label className="mt-4 flex items-start gap-3 glass-inset p-inset text-xs leading-5 text-slate-400">
-        <input name="contact_consent" value="yes" required type="checkbox" className="mt-1 size-4 rounded border-white/20 bg-[#050b15]" />
+      </details>
+      <label className={styles.consent}>
+        <input name="contact_consent" value="yes" required type="checkbox" className="mt-1 size-4 shrink-0 accent-cyan-300" />
         <span>
           I agree BrunerDigital may contact me about Digital360 using the information I submit. I can opt out of marketing messages at any time.
         </span>
       </label>
-      <Button type="submit" className="mt-5 w-full bg-blue-600 text-white hover:bg-blue-500">
+      <Button type="submit" className={cn(styles.primaryAction, "mt-4 w-full")}>
         Request walkthrough
         <ArrowRight className="size-4" />
       </Button>
-      <div data-lead-status className="mt-4 min-h-5 text-sm font-semibold text-emerald-300" />
+      <div data-lead-status role="status" className="mt-4 min-h-5 text-sm font-semibold text-emerald-300" />
     </form>
   );
 }

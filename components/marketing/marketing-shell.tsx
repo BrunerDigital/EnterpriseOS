@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 const marketingNav = [
   { label: "Features", href: "/features" },
   { label: "Solutions", href: "/use-cases" },
+  { label: "Resources", href: "/resources" },
   { label: "Pricing", href: "/pricing" },
   { label: "Availability", href: "/launch-status" }
 ];
@@ -34,6 +35,7 @@ export function BrandMark() {
 export function MarketingShell({ children, home = false }: { children: React.ReactNode; home?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const inSection = (href: string) => pathname === href || pathname.startsWith(`${href}/`) || (href === "/use-cases" && pathname.startsWith("/solutions/"));
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -46,18 +48,20 @@ export function MarketingShell({ children, home = false }: { children: React.Rea
 
   return (
     <div className={cn("d360-marketing text-white", !home && "d360-marketing-horizon")}>
+      <a href="#d360-content" className="d360-skip-link sr-only focus:not-sr-only">Skip to content</a>
       <header className="d360-toolbar sticky top-0 z-50 border-b">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <BrandMark />
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1 lg:flex">
             {marketingNav.map((item) => (
-              <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} className="d360-nav-pill inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-slate-200">
+              <Link key={item.href} href={item.href} data-section-active={inSection(item.href) || undefined} aria-current={pathname === item.href ? "page" : undefined} className="d360-nav-pill inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-slate-200 xl:px-4">
                 {item.label}
               </Link>
             ))}
           </nav>
           <div className="hidden items-center gap-3 lg:flex">
-            <Button asChild className="h-10 rounded-md bg-blue-600 px-6 text-white shadow-[0_0_26px_rgba(37,99,235,.35)] hover:bg-blue-500">
+            <Link href="/login" className="d360-inline-link px-2 text-sm font-semibold">Log in</Link>
+            <Button asChild className="min-h-11 rounded-full bg-sky-400 px-4 text-slate-950 hover:bg-sky-300 xl:px-5">
               <Link href="/demo">
                 Book a demo
                 <ArrowRight data-icon="inline-end" className="size-4" />
@@ -85,7 +89,7 @@ export function MarketingShell({ children, home = false }: { children: React.Rea
                 <nav aria-label="Mobile navigation" className="mt-4 grid grid-cols-2 gap-2">
                   {[...marketingNav, { label: "Book a demo", href: "/demo" }, { label: "Log in", href: "/login" }].map((item) => (
                     <Dialog.Close key={item.href} asChild>
-                      <Link href={item.href} aria-current={pathname === item.href ? "page" : undefined} className="d360-edge glass-inset flex min-h-14 items-center justify-between gap-2 px-3 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
+                      <Link href={item.href} data-section-active={inSection(item.href) || undefined} aria-current={pathname === item.href ? "page" : undefined} className="d360-mobile-link d360-edge glass-inset flex min-h-14 items-center justify-between gap-2 px-3 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
                         {item.label}<ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                       </Link>
                     </Dialog.Close>
@@ -96,11 +100,11 @@ export function MarketingShell({ children, home = false }: { children: React.Rea
           </Dialog.Root>
         </div>
       </header>
-      <aside aria-label="Digital360 launch availability" className="border-b border-emerald-300/20 bg-emerald-300/10 px-4 py-3 text-center text-sm leading-6 text-slate-200">
-        <span className="font-semibold text-emerald-300">Private launch.</span>{" "}Explore the product direction and request a walkthrough. Access remains invite-only.{" "}
-        <Link href="/launch-status" className="font-semibold underline underline-offset-4">View availability</Link>
+      <aside aria-label="Digital360 launch availability" className="d360-availability-strip flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-b px-4 py-2 text-center text-sm leading-6 text-slate-200">
+        <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-300" /><span><strong className="text-emerald-200">Private launch.</strong> Access is invite-only.</span></span>
+        <Link href="/launch-status" className="inline-flex items-center gap-1.5 font-semibold text-sky-100 underline underline-offset-4">View availability <ArrowRight className="size-3.5" aria-hidden="true" /></Link>
       </aside>
-      {children}
+      <div id="d360-content" className="d360-anchor" tabIndex={-1}>{children}</div>
       <Footer />
     </div>
   );
@@ -202,7 +206,7 @@ export function ProductMockup({ compact = false }: { compact?: boolean }) {
               </div>
             ))}
           </div>
-          <div className="mt-4 grid gap-3 lg:grid-cols-[1.25fr_.75fr]">
+          <div className={cn("mt-4 grid gap-3", compact ? "md:grid-cols-[1.25fr_.75fr]" : "lg:grid-cols-[1.25fr_.75fr]")}>
             <div className="glass-inset p-inset">
               <div className="mb-4 flex items-center justify-between">
                 <div className="text-sm font-semibold text-white">Revenue</div>
@@ -220,7 +224,7 @@ export function ProductMockup({ compact = false }: { compact?: boolean }) {
                 <path d="M0 126 C44 118 70 122 104 100 C138 82 164 95 198 76 C236 56 276 74 360 44" fill="none" stroke="#4f46e5" strokeWidth="3" opacity=".85" />
               </svg>
             </div>
-            <div className="glass-inset p-inset">
+            <div className={cn("glass-inset p-inset", compact && "hidden md:block")}>
               <div className="text-sm font-semibold text-white">Top Channels</div>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <div className="relative size-16 shrink-0 rounded-full bg-[conic-gradient(#2563eb_0_40%,#2dd4bf_40%_65%,#f59e0b_65%_85%,#8b5cf6_85%_100%)]">
@@ -237,7 +241,7 @@ export function ProductMockup({ compact = false }: { compact?: boolean }) {
               </div>
             </div>
           </div>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div className={cn("mt-3 gap-3 md:grid-cols-2", compact ? "hidden md:grid" : "grid")}>
             <div className="glass-inset p-inset">
               <div className="mb-3 text-sm font-semibold text-white">Recent Activity</div>
               {activity.map((item, index) => (
@@ -266,18 +270,18 @@ export function ProductMockup({ compact = false }: { compact?: boolean }) {
 export function CtaBand() {
   return (
     <section className="px-4 py-16 sm:px-6 lg:px-8">
-      <div className="glass-panel d360-wave-panel mx-auto max-w-7xl overflow-hidden p-panel">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+      <div className="d360-editorial-cta mx-auto max-w-7xl overflow-hidden rounded-[1.75rem]">
+        <div className="grid gap-7 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
           <div>
-            <h2 className="text-3xl font-semibold tracking-normal text-white md:text-5xl">Build the launch system once. Scale it across every client, team, and location.</h2>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">Use Digital360 to move faster from positioning to pipeline, from campaigns to conversion, and from service delivery to measurable proof.</p>
+            <h2 className="max-w-[20ch] text-balance text-3xl font-bold leading-[1.07] tracking-[-0.045em] md:text-5xl">Bring one workflow to a walkthrough.</h2>
+            <p className="mt-4 max-w-[49ch] text-base leading-7">See the product with sample data, then discuss what your team would need for a private evaluation.</p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-            <Button asChild size="lg" className="bg-sky-400 text-slate-950 hover:bg-sky-300">
-              <Link href="/demo">Request private access</Link>
+          <div className="flex flex-wrap items-center gap-3 lg:justify-end">
+            <Button asChild size="lg" className="min-h-11 rounded-full bg-slate-950 text-white hover:bg-slate-800">
+              <Link href="/demo">Request a walkthrough <ArrowRight className="size-4" aria-hidden="true" /></Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/demo">Book demo</Link>
+            <Button asChild size="lg" variant="outline" className="min-h-11 rounded-full border-slate-900/30 bg-transparent text-slate-950 hover:bg-white hover:text-slate-950">
+              <Link href="/launch-status">View availability</Link>
             </Button>
           </div>
         </div>
