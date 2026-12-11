@@ -4,27 +4,23 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { inquiryWorkspaceId, inquiryWorkspaceType } from "@/lib/server/project-inquiries";
 import { notifyLead } from "@/lib/server/lead-notifications";
 import type { Json } from "@/lib/supabase/database.types";
-
-type LeadPayload = Record<string, unknown> & {
-  email?: string;
-  source?: string;
-  company?: string;
-  name?: string;
-  phone?: string;
-  page_url?: string;
-};
+import { isRetiredTrialSource, selectPublicLeadPayload, type PublicLeadPayload } from "@/lib/server/public-lead-payload";
 
 export async function POST(request: Request) {
-  let payload: LeadPayload;
-
+  let raw: unknown;
   try {
-    payload = (await request.json()) as LeadPayload;
+    raw = await request.json();
   } catch {
     return NextResponse.json({ success: false, message: "Invalid lead payload." }, { status: 400 });
   }
 
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+  const selected = selectPublicLeadPayload(raw);
+  if (!selected) {
     return NextResponse.json({ success: false, message: "Invalid lead payload." }, { status: 400 });
+  }
+  const { website, ...payload } = selected;
+  if (isRetiredTrialSource(payload.source)) {
+    return NextResponse.json({ success: false, message: "Digital360 is invite-only. Request a walkthrough from the demo page." }, { status: 410 });
   }
   if (payload.source === walkthroughFormSource) {
     return NextResponse.json({ success: false, message: "Reload the Digital360 walkthrough form and try again." }, { status: 409 });
@@ -38,7 +34,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, message: "A valid work email is required." }, { status: 400 });
   }
 
-  if (typeof payload.website === "string" && payload.website.trim().length > 0) {
+  if (website?.trim()) {
     return NextResponse.json({ success: true, message: "Thanks. Your Digital360 setup request was received." });
   }
 
@@ -48,37 +44,40 @@ export async function POST(request: Request) {
 
   try {
     const admin = createAdminClient();
-    const { data: tenant } = await admin.from("tenants").select("id").eq("slug", "brunerdigital").maybeSingle();
+    const { data: tenant, error: tenantError } = await admin.from("tenants").select("id").eq("slug", "brunerdigital").maybeSingle();
 
+    if (tenantError) throw new Error("Tenant lookup failed");
     if (tenant) {
       tenantId = tenant.id;
       const workspaceId = inquiryWorkspaceId();
-      const { data: workspace } = workspaceId ? await admin
+      const { data: workspace, error: workspaceError } = workspaceId ? await admin
         .from("workspaces")
         .select("id")
         .eq("id", workspaceId)
         .eq("tenant_id", tenant.id)
         .eq("type", inquiryWorkspaceType)
         .eq("agency_admin_only", true)
-        .maybeSingle() : { data: null };
+        .maybeSingle() : { data: null, error: null };
 
+      if (workspaceError) throw new Error("Workspace lookup failed");
       if (workspace) {
         const companyName = cleanString(payload.company);
         const personName = splitName(cleanString(payload.name) || cleanString(payload.email)?.split("@")[0] || "Digital360 Lead");
         let companyId: string | undefined;
 
         if (companyName) {
-          const { data: existingCompany } = await admin
+          const { data: existingCompany, error: companyLookupError } = await admin
             .from("companies")
             .select("id")
             .eq("workspace_id", workspace.id)
             .ilike("name", companyName)
             .maybeSingle();
 
+          if (companyLookupError) throw new Error("Company lookup failed");
           if (existingCompany) {
             companyId = existingCompany.id;
           } else {
-            const { data: insertedCompany } = await admin
+            const { data: insertedCompany, error: companyInsertError } = await admin
               .from("companies")
               .insert({
                 workspace_id: workspace.id,
@@ -87,7 +86,8 @@ export async function POST(request: Request) {
               .select("id")
               .single();
 
-            companyId = insertedCompany?.id;
+            if (companyInsertError || !insertedCompany?.id) throw new Error("Company persistence failed");
+            companyId = insertedCompany.id;
           }
         }
 
@@ -106,17 +106,18 @@ export async function POST(request: Request) {
           })
         ) as Json;
 
-        const { data: existingContact } = await admin
+        const { data: existingContact, error: contactLookupError } = await admin
           .from("contacts")
           .select("id")
           .eq("workspace_id", workspace.id)
           .ilike("email", payload.email)
           .maybeSingle();
 
+        if (contactLookupError) throw new Error("Contact lookup failed");
         if (existingContact) {
           crmResult = { status: "linked", contactId: existingContact.id };
         } else {
-          const { data: insertedContact } = await admin
+          const { data: insertedContact, error: contactInsertError } = await admin
             .from("contacts")
             .insert({
               workspace_id: workspace.id,
@@ -133,7 +134,8 @@ export async function POST(request: Request) {
             .select("id")
             .single();
 
-          crmResult = { status: "created", contactId: insertedContact?.id, companyId };
+          if (contactInsertError || !insertedContact?.id) throw new Error("Contact persistence failed");
+          crmResult = { status: "created", contactId: insertedContact.id, companyId };
         }
       }
 
@@ -155,8 +157,12 @@ export async function POST(request: Request) {
         metadata
       });
     }
-  } catch (error) {
-    console.error("Digital360 lead audit write failed", error);
+  } catch {
+    console.error("Digital360 lead audit write failed");
+  }
+
+  if (!crmResult.contactId) {
+    return NextResponse.json({ success: false, message: "Requests are temporarily unavailable. Please try again or contact BrunerDigital." }, { status: 503 });
   }
 
   notificationResults = await notifyLead(payload, tenantId);
@@ -166,7 +172,7 @@ export async function POST(request: Request) {
     message: "Thanks. Your Digital360 setup request was received.",
     source: payload.source ?? "Digital360 public site",
     notifications: notificationResults.map((result) => ({ provider: result.provider, status: result.status })),
-    redirect: typeof payload.thank_you_path === "string" && payload.thank_you_path.startsWith("/") ? payload.thank_you_path : "/demo/thank-you/"
+    redirect: "/demo/thank-you/"
   });
 }
 
@@ -182,7 +188,7 @@ function splitName(name: string) {
   return { first, last };
 }
 
-function calculateLaunchLeadScore(payload: LeadPayload) {
+function calculateLaunchLeadScore(payload: PublicLeadPayload) {
   let score = 62;
 
   if (cleanString(payload.company)) score += 8;
@@ -194,7 +200,7 @@ function calculateLaunchLeadScore(payload: LeadPayload) {
   return Math.min(score, 100);
 }
 
-function buildLeadSummary(payload: LeadPayload) {
+function buildLeadSummary(payload: PublicLeadPayload) {
   const parts = [
     `${cleanString(payload.name) || payload.email} requested a Digital360 launch walkthrough.`,
     cleanString(payload.company) ? `Company: ${cleanString(payload.company)}.` : null,

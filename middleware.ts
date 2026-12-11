@@ -41,6 +41,11 @@ function isProtectedPath(pathname: string) {
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  // Public marketing and intake routes do not need an auth refresh.
+  if (!isProtectedPath(request.nextUrl.pathname) && request.nextUrl.pathname !== "/login") {
+    return response;
+  }
+
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
