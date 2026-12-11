@@ -46,7 +46,9 @@
 }
 
 .d360-page-hero {
-  background: radial-gradient(ellipse at 85% 10%, #23446185, transparent 65%);
+  background:
+    radial-gradient(ellipse at 84% 24%, #318aa44a, transparent 42%),
+    radial-gradient(ellipse at 69% 16%, #3b37674d, transparent 62%);
 }
 
 .d360-display {
@@ -82,6 +84,15 @@
   --glass-solid: #142235;
 }
 
+.d360-hero-brief {
+  --glass-fill:
+    linear-gradient(155deg, #0d1f31e0, #101b2aef 86%),
+    var(--d360-horizon-image) center 61% / cover no-repeat,
+    #142235;
+  box-shadow: 0 22px 55px #040913aa, 0 0 2.4rem #66d9ff13;
+  border-radius: 1.5rem;
+}
+
 .d360-icon-tile {
   display: grid;
   width: 2.75rem;
@@ -113,6 +124,159 @@
 
 .d360-route-card:is(:hover, :focus-visible) {
   box-shadow: 0 .6rem 1.8rem #02071175;
+}
+
+.d360-solution-card {
+  min-height: 10.5rem;
+  background:
+    radial-gradient(ellipse at 90% 10%, #72dff845, transparent 58%),
+    linear-gradient(145deg, #192c45, #0d1828);
+}
+
+.d360-solution-grid > li:nth-child(3n + 1) .d360-solution-card {
+  background:
+    radial-gradient(ellipse at 88% 0%, #92e7e2, transparent 64%),
+    linear-gradient(145deg, #eef8ff, #c8e3f4);
+  border-color: #a4ddef;
+  color: #102131;
+}
+
+.d360-solution-label {
+  font-size: clamp(1.4rem, 2.35vw, 2.25rem);
+}
+
+.d360-solution-description {
+  color: #ccdfed;
+}
+
+.d360-solution-grid > li:nth-child(3n + 1) .d360-solution-description {
+  color: #2b4b62;
+}
+
+.d360-solution-grid > li:nth-child(3n + 1) .d360-icon-tile,
+.d360-solution-grid > li:nth-child(3n + 1) .d360-card-arrow {
+  color: #173e55;
+  border-color: #15364a33;
+  background: #ffffff9c;
+}
+
+.d360-card-arrow {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  background: #eef8ff12;
+  border: 1px solid #a3ddfa38;
+  border-radius: 50%;
+  color: #bcecff;
+}
+
+.d360-feature-spotlight {
+  background:
+    radial-gradient(ellipse at 79% 18%, #245e7b54, transparent 48%),
+    linear-gradient(#050b14, #0b1423 66%, transparent);
+}
+
+.d360-feature-stage {
+  min-height: clamp(18rem, 33vw, 28rem);
+}
+
+.d360-feature-signal {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  aspect-ratio: 1.45;
+  overflow: hidden;
+  border: 1px solid #9fd8f139;
+  border-radius: 1.65rem;
+  background:
+    radial-gradient(ellipse at 54% 88%, #4be4e545, transparent 49%),
+    linear-gradient(145deg, #061023, #0c1331);
+}
+
+.d360-feature-signal::before {
+  content: "";
+  position: absolute;
+  inset: 5% 5% -10%;
+  background: var(--d360-horizon-image) center 55% / cover no-repeat;
+  opacity: .64;
+  mask-image: radial-gradient(ellipse, #000 24%, transparent 76%);
+}
+
+.d360-feature-signal .d360-signal-art {
+  width: min(75%, 27rem);
+  mask-image: radial-gradient(ellipse, #000 47%, transparent 76%);
+}
+
+.d360-feature-pill {
+  color: #f1faff;
+  background: #182b3d;
+  border: 1px solid #92cfe349;
+}
+
+.d360-feature-pill:hover {
+  background: #27475f;
+}
+
+.d360-feature-panel {
+  --glass-fill: linear-gradient(155deg, #1b2e46, #111a29 80%);
+}
+
+.d360-feature-panel[data-accent="1"] {
+  --glass-fill: linear-gradient(145deg, #1c3f45, #111b2b 77%);
+}
+
+.d360-feature-panel[data-accent="2"] {
+  --glass-fill: linear-gradient(145deg, #2b2b49, #111a29 77%);
+}
+
+.d360-feature-panel:target {
+  outline: 2px solid var(--glass-rim);
+  outline-offset: 3px;
+}
+
+.d360-feature-rollout {
+  background: linear-gradient(105deg, #193448, #141d35);
+}
+
+.d360-editorial-cta {
+  padding: clamp(1.4rem, 4.5vw, 4.25rem);
+  background:
+    radial-gradient(ellipse at 95% 4%, #8de9dd, transparent 52%),
+    linear-gradient(135deg, #edfbfe 5%, #d6e6f5 82%);
+  color: #101e30;
+}
+
+.d360-editorial-cta p {
+  color: #29465d;
+}
+
+.d360-marketing .d360-editorial-cta a:focus-visible,
+.d360-marketing .d360-solution-grid > li:nth-child(3n + 1) a:focus-visible {
+  outline-color: #09749c;
+}
+
+@media (min-width: 900px) {
+  .d360-solution-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .d360-solution-grid > li {
+    grid-column: span 5;
+  }
+
+  .d360-solution-grid > li:nth-child(3n + 1) {
+    grid-column: span 7;
+  }
+}
+
+@media (max-width: 639px) {
+  .d360-feature-signal {
+    aspect-ratio: 2;
+  }
 }
 
 .d360-workflow {

@@ -46,6 +46,13 @@ const growthCards = [
   { title: "Operate & Grow", body: "Connect reporting, reputation, billing, and client portals to the customer journey.", icon: BarChart3, href: "/features/reporting" }
 ];
 
+const productLinks = [
+  { label: "CRM", href: "/features/crm" },
+  { label: "Conversations", href: "/features/conversations" },
+  { label: "Automation", href: "/features/ai-automation" },
+  { label: "Reporting", href: "/features/reporting" }
+];
+
 const aiCards = [
   { title: "AI Lead Scoring", body: "Identify your best leads and focus your efforts.", icon: Users },
   { title: "AI Reply Suggestions", body: "Respond faster with smart, context-aware replies.", icon: MessageSquare },
@@ -129,8 +136,16 @@ export function PreLoginLanding() {
                 View private-launch availability <ArrowRight className="size-4" />
               </Link>
             </div>
-            <div className={styles.productPreview}>
-              <ProductMockup compact />
+            <div className={styles.heroVisual}>
+              <div className={styles.heroOrbit} aria-hidden="true" />
+              <nav className={styles.orbitLinks} aria-label="Explore Digital360 capabilities">
+                {productLinks.map(({ label, href }) => (
+                  <Link key={href} href={href}>
+                    <span aria-hidden="true" />{label}
+                    <ArrowRight className="size-3" aria-hidden="true" />
+                  </Link>
+                ))}
+              </nav>
             </div>
           </div>
 
@@ -172,6 +187,21 @@ export function PreLoginLanding() {
             <p className={styles.workflowFootnote}>
               Planning a rollout? <Link href="/launch-status">Check current feature availability.</Link>
             </p>
+          </div>
+        </section>
+
+        <section className={styles.productSection} aria-labelledby="product-heading">
+          <div className={cn(styles.productBand, "mx-auto max-w-7xl")}>
+            <div className={styles.productCopy}>
+              <h2 id="product-heading" className={styles.sectionTitle}>See the work behind every next step.</h2>
+              <p>Follow a sample workspace from new inquiries and appointments through pipeline activity and reporting.</p>
+              <Link href="/onboarding" className={styles.inlineLink}>
+                Explore onboarding <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className={styles.productPreview}>
+              <ProductMockup compact />
+            </div>
           </div>
         </section>
 

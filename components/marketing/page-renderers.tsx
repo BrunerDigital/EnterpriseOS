@@ -43,6 +43,9 @@ function Hero({ page }: { page: MarketingPage }) {
   const related = page.slug.startsWith("/features/") ? { href: "/features", label: "All features" }
     : page.slug.startsWith("/solutions/") ? { href: "/use-cases", label: "All solutions" }
     : null;
+  const OverviewIcon = featureGroups.find(group => group.items.some(item => `/features/${item.slug}` === page.slug))?.icon
+    ?? solutions.find(item => item.href === page.slug)?.icon
+    ?? PanelsTopLeft;
   const secondary = pageJumps[page.slug] ?? { href: "#workflow", label: "See what it covers" };
 
   return (
@@ -62,9 +65,9 @@ function Hero({ page }: { page: MarketingPage }) {
             <a href={secondary.href} className="d360-inline-link">{secondary.label} <ChevronDown className="size-4" aria-hidden="true" /></a>
           </div>
         </div>
-        <div className="d360-overview-card glass-panel p-panel">
+        <div className="d360-overview-card d360-hero-brief glass-panel p-panel">
           <div className="flex items-center gap-3">
-            <span className="d360-icon-tile"><PanelsTopLeft className="size-5" aria-hidden="true" /></span>
+            <span className="d360-icon-tile"><OverviewIcon className="size-5" aria-hidden="true" /></span>
             <h2 className="text-2xl font-semibold tracking-tight text-white">{page.title}</h2>
           </div>
           <ul className="mt-5 grid gap-2">
@@ -85,13 +88,18 @@ function SolutionIndex() {
   return (
     <section id="find-your-fit" className="d360-anchor mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8" aria-labelledby="solution-index-heading">
       <h2 id="solution-index-heading" className="text-3xl font-semibold tracking-tight">Find the right starting point</h2>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+      <ul className="d360-solution-grid mt-6 grid gap-3 sm:grid-cols-2">
         {solutions.map(({ href, label, description, icon: Icon }) => (
           <li key={href}>
-            <Link href={href} className="d360-route-card grid h-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl p-4 sm:p-5">
-              <span className="d360-icon-tile"><Icon className="size-5" aria-hidden="true" /></span>
-              <span><strong className="block text-base text-white">{label}</strong><span className="mt-1 block text-sm text-slate-300">{description}</span></span>
-              <ArrowUpRight className="size-4 text-sky-200" aria-hidden="true" />
+            <Link href={href} className="d360-solution-card d360-route-card flex h-full flex-col gap-5 rounded-2xl p-5 sm:p-6">
+              <span className="flex items-center justify-between gap-3">
+                <span className="d360-icon-tile"><Icon className="size-5" aria-hidden="true" /></span>
+                <span className="d360-card-arrow"><ArrowUpRight className="size-4" aria-hidden="true" /></span>
+              </span>
+              <span className="mt-auto">
+                <strong className="d360-solution-label block font-semibold leading-tight tracking-tight">{label}</strong>
+                <span className="d360-solution-description mt-2 block text-sm">{description}</span>
+              </span>
             </Link>
           </li>
         ))}
@@ -231,14 +239,28 @@ const featureGroups = [
 
 function FeatureIndex() {
   return (
-    <section className="bg-[radial-gradient(ellipse_at_68%_0%,#203a55,transparent_66%)] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <section className="d360-feature-spotlight px-4 pb-12 pt-9 sm:px-6 sm:pt-14 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <h1 className="text-balance text-4xl font-semibold tracking-[-0.045em] text-white md:text-6xl">Explore Digital360 features</h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">Start with the part of your customer workflow you want to improve.</p>
+        <div className="d360-feature-stage grid min-w-0 items-center gap-3 sm:grid-cols-[1.05fr_0.95fr]">
+          <div className="relative z-10">
+            <h1 className="d360-display max-w-[15ch] text-white">Explore Digital360 <span className="d360-spectrum-text">features</span></h1>
+            <p className="mt-4 max-w-[40ch] text-base leading-7 text-slate-300">Start with the part of your customer workflow you want to improve.</p>
+            <nav aria-label="Jump to a workflow" className="mt-6 flex flex-wrap gap-2">
+              {featureGroups.map(({ title, icon: Icon }) => (
+                <a key={title} href={`#features-${title.toLowerCase()}`} className="d360-feature-pill inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold">
+                  <Icon className="size-4 text-sky-200" aria-hidden="true" />{title}
+                </a>
+              ))}
+            </nav>
+          </div>
+          <div className="d360-feature-signal" aria-hidden="true">
+            <div className="d360-signal-art" />
+          </div>
+        </div>
 
-        <nav aria-label="Feature library" className="mt-7 grid min-w-0 gap-4 lg:grid-cols-3">
-          {featureGroups.map(({ title, body, icon: GroupIcon, accent, items }) => (
-            <section key={title} aria-label={title} className={`d360-feature-group glass-panel min-w-0 p-4 ${accent}`}>
+        <nav aria-label="Feature library" className="relative z-10 mt-7 grid min-w-0 gap-4 lg:grid-cols-[1fr_1.16fr_1fr]">
+          {featureGroups.map(({ title, body, icon: GroupIcon, accent, items }, index) => (
+            <section key={title} id={`features-${title.toLowerCase()}`} aria-label={title} data-accent={index} className={`d360-anchor d360-feature-panel d360-feature-group glass-panel min-w-0 p-4 sm:p-5 ${accent}`}>
               <h2 className="flex items-center gap-3 text-2xl font-semibold">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10"><GroupIcon className="size-5" aria-hidden="true" /></span>
                 {title}
@@ -262,7 +284,7 @@ function FeatureIndex() {
           ))}
         </nav>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-200/25 bg-[#132335] p-4 sm:px-5">
+        <div className="d360-feature-rollout mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-200/25 p-4 sm:px-5">
           <div>
             <h2 className="text-lg font-semibold text-white">Planning a rollout?</h2>
             <p className="mt-1 text-sm leading-6 text-slate-300">Digital360 is in private launch. Check current availability for each workflow.</p>

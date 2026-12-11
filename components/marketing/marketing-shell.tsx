@@ -270,17 +270,17 @@ export function ProductMockup({ compact = false }: { compact?: boolean }) {
 export function CtaBand() {
   return (
     <section className="px-4 py-16 sm:px-6 lg:px-8">
-      <div className="glass-panel d360-wave-panel mx-auto max-w-7xl overflow-hidden p-panel">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+      <div className="d360-editorial-cta mx-auto max-w-7xl overflow-hidden rounded-[1.75rem]">
+        <div className="grid gap-7 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
           <div>
-            <h2 className="text-3xl font-semibold tracking-normal text-white md:text-5xl">Build the launch system once. Scale it across every client, team, and location.</h2>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">Use Digital360 to move faster from positioning to pipeline, from campaigns to conversion, and from service delivery to measurable proof.</p>
+            <h2 className="max-w-[20ch] text-balance text-3xl font-bold leading-[1.07] tracking-[-0.045em] md:text-5xl">Bring one workflow to a walkthrough.</h2>
+            <p className="mt-4 max-w-[49ch] text-base leading-7">See the product with sample data, then discuss what your team would need for a private evaluation.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 lg:justify-end">
-            <Button asChild size="lg" className="min-h-11 rounded-full bg-sky-400 text-slate-950 hover:bg-sky-300">
+            <Button asChild size="lg" className="min-h-11 rounded-full bg-slate-950 text-white hover:bg-slate-800">
               <Link href="/demo">Request a walkthrough <ArrowRight className="size-4" aria-hidden="true" /></Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="min-h-11 rounded-full">
+            <Button asChild size="lg" variant="outline" className="min-h-11 rounded-full border-slate-900/30 bg-transparent text-slate-950 hover:bg-white hover:text-slate-950">
               <Link href="/launch-status">View availability</Link>
             </Button>
           </div>
