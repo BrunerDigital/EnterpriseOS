@@ -38,9 +38,19 @@ function isProtectedPath(pathname: string) {
   return protectedRoutes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 }
 
+const publicIntakePaths = new Set([
+  "/signup", "/signup/thank-you", "/demo", "/demo/thank-you",
+  "/api/leads", "/api/walkthroughs"
+]);
+
 export async function middleware(request: NextRequest) {
-  // Machine endpoints authenticate Digital360 bearer keys without reading Supabase session cookies.
-  if (request.nextUrl.pathname.startsWith("/api/agent/")) return NextResponse.next();
+  const pathname = request.nextUrl.pathname;
+  // Machine endpoints authenticate their own bearer keys.
+  if (pathname.startsWith("/api/agent/")) return NextResponse.next();
+  // Keep legacy redirects and public intake independent of account refresh.
+  // Other pages retain the existing production session behavior.
+  if (publicIntakePaths.has(pathname.replace(/\/$/, ""))) return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(
