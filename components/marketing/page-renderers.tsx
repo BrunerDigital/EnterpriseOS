@@ -1,21 +1,43 @@
 import Link from "next/link";
 import { articles } from "@/lib/editorial";
-import { ArrowRight, ArrowUpRight, Building2, CalendarClock, CalendarDays, ChartColumnIncreasing, ChartNoAxesCombined, Check, ContactRound, FileText, FolderClosed, FolderOpen, Magnet, Mail, Megaphone, MessagesSquare, PanelsTopLeft, ShieldCheck, Sparkles, Star, Users, Workflow } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, CalendarClock, CalendarDays, ChartColumnIncreasing, ChartNoAxesCombined, ChevronDown, ContactRound, FileText, FolderClosed, FolderOpen, Magnet, Mail, Megaphone, MessagesSquare, PanelsTopLeft, ShieldCheck, Sparkles, Star, Users, Workflow } from "lucide-react";
 import { adSystem, allPages, contentSystem, copyLibrary, emailSequences, flowSteps, funnelTemplates, launchChecklists, pricingPlans, salesEnablement, visualLibrary, type FlowStep, type FunnelTemplate, type MarketingPage } from "@/lib/marketing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CtaBand, CheckList, LinkArrow, MarketingShell, ProductMockup, SectionHeader } from "@/components/marketing/marketing-shell";
+import { CtaBand, CheckList, LinkArrow, MarketingShell, SectionHeader } from "@/components/marketing/marketing-shell";
+import { workflowExamples, type WorkflowExample } from "@/lib/landing-content";
+import styles from "./page-graphics.module.css";
+
+const solutions = [
+  { href: "/solutions/local-service-businesses", label: "Local service businesses", description: "Connect new leads, booking, and follow-up.", icon: Building2 },
+  { href: "/solutions/franchises", label: "Franchises", description: "Give locations a shared workflow and reporting view.", icon: PanelsTopLeft },
+  { href: "/solutions/marketing-teams", label: "Marketing teams", description: "See how campaign activity reaches the pipeline.", icon: ChartNoAxesCombined },
+  { href: "/solutions/consultants-coaches", label: "Consultants and coaches", description: "Connect booking, intake, and client follow-up.", icon: Users },
+] as const;
+
+const pageJumps: Partial<Record<string, { href: string; label: string }>> = {
+  "/pricing": { href: "#plans", label: "Compare workspace options" },
+  "/resources": { href: "#field-notes", label: "Browse field notes" },
+  "/use-cases": { href: "#find-your-fit", label: "Find your solution" },
+  "/comparison": { href: "#comparison", label: "Compare approaches" },
+};
 
 export function MarketingPageView({ page }: { page: MarketingPage }) {
+  const example = workflowExamples[page.slug];
+
   return (
     <MarketingShell>
       <main>
         {page.slug === "/features" ? <FeatureIndex /> : <Hero page={page} />}
-        {page.slug === "/resources" ? <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8"><h2 className="text-3xl font-semibold">Field notes for connected business</h2><div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{articles.map(article => <article key={article.slug} className="glass-panel p-panel"><p className="text-sm text-emerald-300">{article.category}</p><h3 className="mt-3 text-xl font-semibold"><Link href={`/resources/${article.slug}`} className="underline-offset-4 hover:underline">{article.title}</Link></h3><p className="mt-4 text-sm leading-7 text-slate-300">{article.description}</p></article>)}</div></section> : null}
+        {page.slug === "/use-cases" ? <SolutionIndex /> : null}
+        {page.slug === "/resources" ? <FieldNotes /> : null}
         {page.slug === "/pricing" ? <PricingSection /> : null}
         {page.slug === "/resources" ? <ResourceLibrary /> : null}
         {page.slug === "/comparison" ? <ComparisonTable /> : null}
         <ContentSections page={page} />
+        {example ? <WorkflowExampleSection example={example} /> : null}
+        {page.slug === "/use-cases" ? <SolutionPlanningSection /> : null}
+        {page.slug === "/pricing" ? <RolloutScopeSection /> : null}
         <FaqSection page={page} />
         <CtaBand />
       </main>
@@ -25,36 +47,101 @@ export function MarketingPageView({ page }: { page: MarketingPage }) {
 
 function Hero({ page }: { page: MarketingPage }) {
   const demoHref = process.env.NEXT_PUBLIC_DEMO_BOOKING_URL || "/demo";
+  const related = page.slug.startsWith("/features/") ? { href: "/features", label: "All features" }
+    : page.slug.startsWith("/solutions/") ? { href: "/use-cases", label: "All solutions" }
+    : null;
+  const feature = featureGroups
+    .map(group => group.items.find(item => `/features/${item.slug}` === page.slug))
+    .find(Boolean);
+  const OverviewIcon = feature?.icon
+    ?? solutions.find(item => item.href === page.slug)?.icon
+    ?? PanelsTopLeft;
+  const secondary = pageJumps[page.slug] ?? (workflowExamples[page.slug]
+    ? { href: "#workflow-example", label: "See a workflow example" }
+    : { href: "#workflow", label: "See what it covers" });
 
   return (
-    <section className="relative px-4 pb-16 pt-16 sm:px-6 md:pt-24 lg:px-8">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+    <section className="d360-page-hero relative px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
         <div>
-          <h1 className="max-w-5xl text-4xl font-semibold tracking-normal text-white sm:text-5xl md:text-6xl lg:text-7xl">{page.headline}</h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 md:text-xl">{page.subheadline}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="bg-sky-400 text-slate-950 hover:bg-sky-300">
+          {related ? <Link href={related.href} className="d360-page-parent mb-5 inline-flex text-sm font-semibold">{related.label}</Link> : null}
+          <h1 className="d360-display text-white">{page.headline}</h1>
+          <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-slate-300 md:text-lg">{page.subheadline}</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Button asChild size="lg" className="min-h-11 rounded-full bg-sky-400 text-slate-950 hover:bg-sky-300">
               <Link href={demoHref}>
                 Request a walkthrough
-                <ArrowRight data-icon="inline-end" className="size-4" />
+                <ArrowRight data-icon="inline-end" className="size-4" aria-hidden="true" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href={page.secondaryCta?.toLowerCase().includes("pricing") ? "/pricing" : demoHref}>{page.secondaryCta ?? "Book demo"}</Link>
-            </Button>
-          </div>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            {page.bullets.map((item) => (
-              <div key={item} className="flex items-start gap-3 text-sm leading-6 text-slate-300">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-sky-400/15 text-sky-300">
-                  <Check className="size-3.5" />
-                </span>
-                {item}
-              </div>
-            ))}
+            <a href={secondary.href} className="d360-inline-link">{secondary.label} <ChevronDown className="size-4" aria-hidden="true" /></a>
           </div>
         </div>
-        <ProductMockup />
+        <div className="d360-overview-card d360-hero-brief glass-panel p-panel">
+          <InteriorGraphic icon={OverviewIcon} tone={page.slug.startsWith("/solutions/") ? "mint" : "cyan"} />
+          <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">{page.title}</h2>
+          <ul className="mt-4 grid gap-2">
+            {page.bullets.map(item => (
+              <li key={item} className="d360-overview-item flex items-start gap-3 rounded-xl px-3 py-3 text-sm leading-6 text-slate-200">
+                <span className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function InteriorGraphic({ icon: Icon, tone }: { icon: typeof PanelsTopLeft; tone: "cyan" | "mint" }) {
+  return (
+    <div className={styles.graphic} data-tone={tone} aria-hidden="true">
+      <span className={styles.orbit} />
+      <span className={styles.emblem}><Icon /></span>
+    </div>
+  );
+}
+
+function SolutionIndex() {
+  return (
+    <section id="find-your-fit" className="d360-anchor mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8" aria-labelledby="solution-index-heading">
+      <h2 id="solution-index-heading" className="text-3xl font-semibold tracking-tight">Find the right starting point</h2>
+      <ul className="d360-solution-grid mt-6 grid gap-3 sm:grid-cols-2">
+        {solutions.map(({ href, label, description, icon: Icon }) => (
+          <li key={href}>
+            <Link href={href} className={`d360-solution-card d360-route-card flex h-full flex-col gap-5 rounded-2xl p-5 sm:p-6 ${styles.solutionCard}`}>
+              <span className="flex items-center justify-between gap-3">
+                <span className="d360-icon-tile"><Icon className="size-5" aria-hidden="true" /></span>
+                <span className="d360-card-arrow"><ArrowUpRight className="size-4" aria-hidden="true" /></span>
+              </span>
+              <span className="mt-auto">
+                <strong className="d360-solution-label block font-semibold leading-tight tracking-tight">{label}</strong>
+                <span className="d360-solution-description mt-2 block text-sm">{description}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function FieldNotes() {
+  return (
+    <section id="field-notes" className="d360-anchor mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+      <SectionHeader title="Field notes for connected business" />
+      <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {articles.map(article => (
+          <article key={article.slug}>
+            <Link href={`/resources/${article.slug}`} className="d360-route-card flex h-full flex-col rounded-2xl p-panel">
+              <span className="text-sm font-semibold text-emerald-200">{article.category}</span>
+              <h3 className="mt-3 text-xl font-semibold text-white">{article.title}</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-300">{article.description}</p>
+              <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-sky-100">Read article <ArrowUpRight className="size-4" aria-hidden="true" /></span>
+            </Link>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -62,14 +149,14 @@ function Hero({ page }: { page: MarketingPage }) {
 
 function ContentSections({ page }: { page: MarketingPage }) {
   return (
-    <section className="px-4 py-16 sm:px-6 lg:px-8">
+    <section id="workflow" className="d360-anchor d360-workflow px-4 py-14 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <SectionHeader title="Explore the workflow" body="These sections describe the product direction. Review current availability and discuss the first workflow you need." />
-        <div className="mt-10 grid gap-5 lg:grid-cols-3">
-          {page.sections.map((section) => (
-            <article key={section.title} className="glass-panel p-panel">
-              <h3 className="text-xl font-semibold text-white">{section.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-400">{section.body}</p>
+        <SectionHeader title={page.slug.startsWith("/solutions/") ? "How the workflows fit together" : "Explore the workflow"} />
+        <div className="mt-7 grid gap-4 lg:grid-cols-3">
+          {page.sections.map((section, index) => (
+            <article key={section.title} className="d360-workflow-card glass-panel p-panel" data-accent={index % 3}>
+              <h3 className="text-xl font-semibold tracking-tight text-white">{section.title}</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-300">{section.body}</p>
               <div className="mt-5">
                 <CheckList items={section.points} />
               </div>
@@ -81,17 +168,105 @@ function ContentSections({ page }: { page: MarketingPage }) {
   );
 }
 
-function FaqSection({ page }: { page: MarketingPage }) {
+function WorkflowExampleSection({ example }: { example: WorkflowExample }) {
   return (
-    <section className="border-y border-white/10 bg-white/[0.025] px-4 py-16 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl">
-        <SectionHeader align="center" title="Questions before a rollout" body="Bring your requirements to a walkthrough so we can confirm fit, availability, and next steps." />
-        <div className="mt-10 grid gap-4">
-          {(page.faqs ?? []).map((faq) => (
-            <div key={faq.q} className="glass-panel p-panel">
-              <h3 className="font-semibold text-white">{faq.q}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-400">{faq.a}</p>
-            </div>
+    <section id="workflow-example" className="d360-anchor px-4 py-14 sm:px-6 lg:px-8" aria-labelledby="workflow-example-heading">
+      <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[.8fr_1.2fr] lg:gap-10">
+        <div className="self-start">
+          <p className="mb-3 text-sm font-semibold text-emerald-200">Example workflow</p>
+          <h2 id="workflow-example-heading" className="max-w-[16ch] text-balance text-3xl font-semibold tracking-tight md:text-4xl">{example.title}</h2>
+          <p className="mt-4 max-w-[52ch] text-base leading-7 text-slate-300">{example.situation}</p>
+          <div className="d360-overview-card glass-panel mt-6 p-panel">
+            <h3 className="text-lg font-semibold">What to bring to a walkthrough</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-300">{example.review}</p>
+            <Link href={example.related.href} className="d360-inline-link mt-2">
+              {example.related.label} <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+        <ol className={styles.steps}>
+          {example.steps.map((step, index) => (
+            <li key={step.title} className={styles.step}>
+              <span className={styles.stepNumber} aria-hidden="true">{index + 1}</span>
+              <div className="d360-workflow-card glass-panel p-inset" data-accent={index}>
+                <h3 className="text-lg font-semibold">{step.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-300">{step.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function SolutionPlanningSection() {
+  return (
+    <section className="px-4 py-14 sm:px-6 lg:px-8">
+      <div className="d360-overview-card glass-panel mx-auto grid max-w-7xl gap-6 p-panel lg:grid-cols-[.85fr_1.15fr]">
+        <SectionHeader title="Choose a workflow you can evaluate" body="Tell us what already works, what gets stuck, and which team should own the next action." />
+        <dl className="grid gap-3">
+          <div className="d360-overview-item rounded-xl p-inset">
+            <dt className="font-semibold">Start with a real request</dt>
+            <dd className="mt-1 text-sm leading-6 text-slate-300">Pick a quote, booking, or consultation request you hear often. Follow its journey using sample details.</dd>
+          </div>
+          <div className="d360-overview-item rounded-xl p-inset">
+            <dt className="font-semibold">Find the decision point</dt>
+            <dd className="mt-1 text-sm leading-6 text-slate-300">List what the owner needs to decide and where the handoff can go wrong, from missing fields to an unavailable calendar.</dd>
+          </div>
+          <div className="d360-overview-item rounded-xl p-inset">
+            <dt className="font-semibold">Define a useful result</dt>
+            <dd className="mt-1 text-sm leading-6 text-slate-300">Agree on the outcome you would review, such as a confirmed appointment, a clear owner, or a campaign source attached to the record.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+function RolloutScopeSection() {
+  const scope = [
+    { title: "Workspaces and teams", detail: "Bring the number of brands, clients, or locations you want to include and who needs access to each workspace.", icon: Building2 },
+    { title: "Data and connected tools", detail: "List the records you would move and the calendars, channels, and reporting systems you want to connect.", icon: Workflow },
+    { title: "Setup and ongoing ownership", detail: "Choose the first workflow, the people who will own it, and where you need implementation or training support.", icon: Users },
+  ];
+
+  return (
+    <section id="rollout-scope" className="d360-anchor px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeader title="What shapes your rollout quote" body="A scoping discussion starts with the work your team needs to do and the systems it already uses." />
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {scope.map(({ title, detail, icon: Icon }, index) => (
+            <article key={title} className="d360-workflow-card glass-panel p-panel" data-accent={index}>
+              <span className={`d360-icon-tile mb-4 ${styles.scopeIcon}`} aria-hidden="true"><Icon className="size-5" /></span>
+              <h3 className="text-xl font-semibold">{title}</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-300">{detail}</p>
+            </article>
+          ))}
+        </div>
+        <Link href="/launch-status" className="d360-inline-link mt-4">
+          Check current availability <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function FaqSection({ page }: { page: MarketingPage }) {
+  if (!page.faqs?.length) return null;
+
+  return (
+    <section className="px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.65fr_1fr] lg:gap-12">
+        <SectionHeader title="Questions before a rollout" body="Bring your requirements to a walkthrough so we can confirm fit, availability, and next steps." />
+        <div className="grid gap-2">
+          {page.faqs.map(faq => (
+            <details key={faq.q} className="d360-disclosure">
+              <summary className="flex items-center justify-between gap-3 p-4 font-semibold text-white">
+                {faq.q}<ChevronDown className="size-4 shrink-0 text-sky-200" aria-hidden="true" />
+              </summary>
+              <p className="border-t border-white/10 px-4 py-3 text-sm leading-6 text-slate-300">{faq.a}</p>
+            </details>
           ))}
         </div>
       </div>
@@ -103,7 +278,7 @@ function PricingSection() {
   const demoHref = process.env.NEXT_PUBLIC_DEMO_BOOKING_URL || "/demo";
 
   return (
-    <section className="px-4 py-16 sm:px-6 lg:px-8">
+    <section id="plans" className="d360-anchor px-4 pb-14 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <p className="mb-7 max-w-3xl text-base leading-7 text-slate-300">These are intended workspace options. Pricing, feature availability, implementation, and provider usage are confirmed in a scoped discussion. This page does not start a subscription.</p>
         <div className="grid gap-5 lg:grid-cols-3">
@@ -167,14 +342,28 @@ const featureGroups = [
 
 function FeatureIndex() {
   return (
-    <section className="bg-[radial-gradient(ellipse_at_68%_0%,#203a55,transparent_66%)] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <section className="d360-feature-spotlight px-4 pb-12 pt-9 sm:px-6 sm:pt-14 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <h1 className="text-balance text-4xl font-semibold tracking-[-0.045em] text-white md:text-6xl">Explore Digital360 features</h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">Start with the part of your customer workflow you want to improve.</p>
+        <div className="d360-feature-stage grid min-w-0 items-center gap-3 sm:grid-cols-[1.05fr_0.95fr]">
+          <div className="relative z-10">
+            <h1 className="d360-display max-w-[15ch] text-white">Explore Digital360 <span className="d360-spectrum-text">features</span></h1>
+            <p className="mt-4 max-w-[40ch] text-base leading-7 text-slate-300">Start with the part of your customer workflow you want to improve.</p>
+            <nav aria-label="Jump to a workflow" className="mt-6 flex flex-wrap gap-2">
+              {featureGroups.map(({ title, icon: Icon }) => (
+                <a key={title} href={`#features-${title.toLowerCase()}`} className="d360-feature-pill inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold">
+                  <Icon className="size-4 text-sky-200" aria-hidden="true" />{title}
+                </a>
+              ))}
+            </nav>
+          </div>
+          <div className="d360-feature-signal" aria-hidden="true">
+            <div className="d360-signal-art" />
+          </div>
+        </div>
 
-        <nav aria-label="Feature library" className="mt-7 grid min-w-0 gap-4 lg:grid-cols-3">
-          {featureGroups.map(({ title, body, icon: GroupIcon, accent, items }) => (
-            <section key={title} aria-label={title} className={`d360-feature-group glass-panel min-w-0 p-4 ${accent}`}>
+        <nav aria-label="Feature library" className="relative z-10 mt-7 grid min-w-0 gap-4 lg:grid-cols-[1fr_1.16fr_1fr]">
+          {featureGroups.map(({ title, body, icon: GroupIcon, accent, items }, index) => (
+            <section key={title} id={`features-${title.toLowerCase()}`} aria-label={title} data-accent={index} className={`d360-anchor d360-feature-panel d360-feature-group glass-panel min-w-0 p-4 sm:p-5 ${accent}`}>
               <h2 className="flex items-center gap-3 text-2xl font-semibold">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10"><GroupIcon className="size-5" aria-hidden="true" /></span>
                 {title}
@@ -198,7 +387,7 @@ function FeatureIndex() {
           ))}
         </nav>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-200/25 bg-[#132335] p-4 sm:px-5">
+        <div className="d360-feature-rollout mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-200/25 p-4 sm:px-5">
           <div>
             <h2 className="text-lg font-semibold text-white">Planning a rollout?</h2>
             <p className="mt-1 text-sm leading-6 text-slate-300">Digital360 is in private launch. Check current availability for each workflow.</p>
@@ -232,20 +421,20 @@ function ComparisonTable() {
   ];
 
   return (
-    <section className="px-4 py-16 sm:px-6 lg:px-8">
-      <div className="glass-panel mx-auto max-w-6xl overflow-hidden">
-        <div className="grid grid-cols-3 bg-white/[0.06] text-sm font-semibold text-white">
-          <div className="p-4">Alternative</div>
-          <div className="p-4">Typical role</div>
-          <div className="p-4">Digital360 advantage</div>
+    <section id="comparison" className="d360-anchor px-4 pb-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeader title="Compare the approaches" />
+        <div className="mt-6 grid gap-4 lg:grid-cols-3">
+          {rows.map(([name, role, advantage]) => (
+            <article key={name} className="d360-workflow-card glass-panel p-panel">
+              <h3 className="text-xl font-semibold">{name}</h3>
+              <dl className="mt-4 grid gap-4 text-sm leading-6 text-slate-300">
+                <div><dt className="font-semibold text-white">Typical role</dt><dd>{role}</dd></div>
+                <div><dt className="font-semibold text-sky-200">Digital360 advantage</dt><dd>{advantage}</dd></div>
+              </dl>
+            </article>
+          ))}
         </div>
-        {rows.map((row) => (
-          <div key={row[0]} className="grid grid-cols-3 border-t border-white/10 text-sm text-slate-300">
-            {row.map((cell) => (
-              <div key={cell} className="p-4">{cell}</div>
-            ))}
-          </div>
-        ))}
       </div>
     </section>
   );
@@ -273,24 +462,60 @@ function AssetPanel({ title, icon, items }: { title: string; icon: React.ReactNo
   );
 }
 
+function CampaignPlan({ funnel }: { funnel: FunnelTemplate }) {
+  return (
+    <section id="campaign-plan" className="d360-anchor d360-workflow px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeader title="Plan the page and follow-up" />
+        <dl className="mt-3 flex flex-wrap items-baseline gap-x-3 text-sm text-slate-300">
+          <dt className="font-semibold text-emerald-200">Audience</dt>
+          <dd>{funnel.audience}</dd>
+        </dl>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="d360-workflow-card glass-panel p-panel">
+            <h3 className="mb-4 flex items-center gap-3 text-lg font-semibold">
+              <span className="d360-icon-tile"><PanelsTopLeft className="size-5" aria-hidden="true" /></span>
+              Page sections
+            </h3>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {funnel.sections.map(section => <li key={section} className="d360-overview-item rounded-xl px-3 py-2 text-sm text-slate-200">{section}</li>)}
+            </ul>
+          </div>
+          <div className="d360-workflow-card glass-panel p-panel" data-accent={1}>
+            <h3 className="mb-4 flex items-center gap-3 text-lg font-semibold">
+              <span className="d360-icon-tile"><Mail className="size-5" aria-hidden="true" /></span>
+              Suggested follow-up
+            </h3>
+            <ol className="grid list-decimal gap-2 space-y-1 pl-5 text-sm leading-6 text-slate-200">
+              {funnel.followUp.map(step => <li key={step} className="pl-1">{step}</li>)}
+            </ol>
+          </div>
+        </div>
+        <div className="d360-overview-item mt-4 rounded-xl p-inset">
+          <h3 className="font-semibold">Before you send traffic</h3>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">Check the page on a phone and walk one sample request through confirmation and ownership. Agree on message content, consent, and who handles replies before enabling a follow-up sequence.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function FunnelPageView({ funnel }: { funnel: FunnelTemplate }) {
   return (
     <MarketingShell>
       <main>
-        <section className="px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <section className="d360-page-hero px-4 py-14 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_0.82fr] lg:items-start">
             <div>
-              <h1 className="text-4xl font-semibold tracking-normal text-white md:text-6xl">{funnel.title}</h1>
+              <h1 className="d360-display text-white">{funnel.title}</h1>
               <p className="mt-5 text-xl leading-8 text-slate-300">{funnel.offer}</p>
               <p className="mt-4 text-base leading-7 text-slate-400">{funnel.hook}</p>
-              <div className="mt-8 grid gap-4 md:grid-cols-2">
-                <AssetPanel title="Funnel sections" icon={<Workflow />} items={funnel.sections} />
-                <AssetPanel title="Follow-up plan" icon={<Mail />} items={funnel.followUp} />
-              </div>
+              <a href="#campaign-plan" className="d360-inline-link mt-6">See the campaign plan <ChevronDown className="size-4" aria-hidden="true" /></a>
             </div>
             <LeadForm title="Capture template" fields={funnel.formFields} cta="Use this funnel" />
           </div>
         </section>
+        <CampaignPlan funnel={funnel} />
         <CtaBand />
       </main>
     </MarketingShell>
@@ -300,16 +525,16 @@ export function FunnelPageView({ funnel }: { funnel: FunnelTemplate }) {
 export function FlowPageView({ flow }: { flow: FlowStep }) {
   const demoHref = process.env.NEXT_PUBLIC_DEMO_BOOKING_URL;
   const isDemoThankYou = flow.slug === "/demo/thank-you";
+  const isWalkthrough = flow.slug === "/demo";
 
   return (
     <MarketingShell>
       <main>
-        <section className="px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_0.75fr] lg:items-start">
+        <section className="d360-page-hero px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_0.83fr] lg:items-start lg:gap-14">
             <div>
-              <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-sky-400/20 bg-sky-400/10 px-3 py-2 text-sm font-semibold text-sky-200">{flow.title}</div>
-              <h1 className="text-4xl font-semibold tracking-normal text-white md:text-6xl">{flow.headline}</h1>
-              <p className="mt-5 text-lg leading-8 text-slate-300">{flow.body}</p>
+              <h1 className="d360-display text-white">{flow.headline}</h1>
+              <p className="mt-5 max-w-[48ch] text-base leading-7 text-slate-300 sm:text-lg">{flow.body}</p>
               {isDemoThankYou && demoHref ? (
                 <Button asChild size="lg" className="mt-7 bg-sky-400 text-slate-950 hover:bg-sky-300">
                   <Link href={demoHref}>
@@ -318,50 +543,99 @@ export function FlowPageView({ flow }: { flow: FlowStep }) {
                   </Link>
                 </Button>
               ) : null}
-              <div className="mt-8 glass-panel p-panel">
-                <h2 className="text-xl font-semibold text-white">Flow checklist</h2>
-                <div className="mt-5">
+              <div className="d360-overview-card mt-7 glass-panel p-panel">
+                <h2 className="flex items-center gap-3 text-xl font-semibold text-white">
+                  <span className="d360-icon-tile"><CalendarClock className="size-5" aria-hidden="true" /></span>
+                  {isWalkthrough ? "What to expect" : "Next steps"}
+                </h2>
+                <div className="mt-4">
                   <CheckList items={flow.checklist} />
                 </div>
               </div>
             </div>
-            <LeadForm title={flow.title} fields={flow.fields} cta={flow.cta} walkthrough={flow.slug === "/demo"} />
+            <LeadForm title={flow.title} fields={flow.fields} cta={flow.cta} walkthrough={isWalkthrough} />
           </div>
         </section>
+        {isWalkthrough ? <WalkthroughPreparation /> : null}
       </main>
     </MarketingShell>
   );
 }
 
+function WalkthroughPreparation() {
+  return (
+    <section id="prepare-for-walkthrough" className="d360-anchor d360-workflow px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-6xl gap-7 lg:grid-cols-[.9fr_1.1fr]">
+        <div>
+          <SectionHeader title="Prepare for your walkthrough" body="Use one example from your team’s day-to-day work to make the conversation concrete." />
+          <div className="mt-5">
+            <InteriorGraphic icon={CalendarClock} tone="mint" />
+          </div>
+        </div>
+        <div className="d360-overview-card glass-panel p-panel">
+          <CheckList items={[
+            "Pick the first step you want to improve, such as responding to inquiries, booking an estimate, or attributing a campaign.",
+            "List the tools and people involved. Note where information gets entered twice, lost, or handed off without a clear owner.",
+            "Decide what a useful outcome looks like so we can discuss fit and next steps using sample data.",
+          ]} />
+          <Link href="/features" className="d360-inline-link mt-4">
+            Browse workflow examples <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LeadField({ field, required = false }: { field: string; required?: boolean }) {
+  return (
+    <label className="grid gap-2 text-sm font-medium text-slate-200">
+      {field}
+      <Input name={field.toLowerCase().replaceAll(" ", "_")} required={required} placeholder={field} />
+    </label>
+  );
+}
+
 function LeadForm({ title, fields, cta, walkthrough = false }: { title: string; fields: string[]; cta: string; walkthrough?: boolean }) {
+  const isRequired = (field: string) => field === "Name" || field === "Company";
+  const primaryFields = walkthrough ? fields.filter(isRequired) : fields;
+  const optionalFields = walkthrough ? fields.filter(field => !isRequired(field)) : [];
+
   return (
     <form data-lead-form={walkthrough ? undefined : true} data-walkthrough-form={walkthrough ? true : undefined}
       action={walkthrough ? "/api/walkthroughs" : "/api/leads"} method={walkthrough ? "post" : undefined}
-      data-source={title} data-thank-you="/demo/thank-you/" className="glass-panel p-panel">
+      data-source={title} data-thank-you="/demo/thank-you/" className="d360-lead-panel glass-panel p-panel">
       <input className="hidden" name="website" tabIndex={-1} autoComplete="off" />
       {walkthrough ? null : <><input type="hidden" name="source" value={title} />
         <input type="hidden" name="thank_you_path" value="/demo/thank-you/" /></>}
-      <h2 className="text-2xl font-semibold text-white">{walkthrough ? "Walkthrough request" : title}</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-400">{walkthrough ? "Tell us what you want to evaluate. We’ll follow up about fit and scheduling." : "Submit this form to create a lead record, capture source attribution, and forward into the configured CRM/webhook path."}</p>
+      <h2 className="text-2xl font-semibold tracking-tight text-white">{walkthrough ? "Walkthrough request" : title}</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-300">{walkthrough ? "We’ll follow up about fit and scheduling." : "Share your contact details and tell us what you’re working on."}</p>
       <div className="mt-6 grid gap-4">
-        {fields.map((field) => (
-          <label key={field} className="grid gap-2 text-sm font-medium text-slate-300">
-            {field}
-            <Input name={field.toLowerCase().replaceAll(" ", "_")} required={walkthrough && (field === "Name" || field === "Company")} placeholder={field} />
-          </label>
-        ))}
-        <label className="grid gap-2 text-sm font-medium text-slate-300">
+        <div className={walkthrough ? "grid gap-4 sm:grid-cols-2" : "grid gap-4"}>
+          {primaryFields.map(field => <LeadField key={field} field={field} required={walkthrough && isRequired(field)} />)}
+        </div>
+        <label className="grid gap-2 text-sm font-medium text-slate-200">
           Work email
           <Input name="email" type="email" required placeholder="you@company.com" />
         </label>
-        <label className="flex items-start gap-3 glass-inset p-inset text-xs leading-5 text-slate-400">
-          <input name="contact_consent" value="yes" required type="checkbox" className="mt-1 size-4 rounded border-white/20 bg-slate-950" />
+        {optionalFields.length ? (
+          <details className="d360-disclosure">
+            <summary className="flex items-center justify-between gap-3 px-3 py-3 text-sm font-semibold text-white">
+              Add workflow details (optional)<ChevronDown className="size-4 shrink-0 text-sky-200" aria-hidden="true" />
+            </summary>
+            <div className="grid gap-3 border-t border-white/10 p-3">
+              {optionalFields.map(field => <LeadField key={field} field={field} />)}
+            </div>
+          </details>
+        ) : null}
+        <label className="flex items-start gap-3 glass-inset p-inset text-sm leading-6 text-slate-300">
+          <input name="contact_consent" value="yes" required type="checkbox" className="mt-1 size-4 shrink-0 rounded border-white/20 bg-slate-950 accent-sky-300" />
           {walkthrough
             ? <span>I agree BrunerDigital may contact me about this walkthrough request. <Link href="/legal/privacy" className="underline">Privacy policy</Link></span>
             : <span>I agree BrunerDigital may contact me about Digital360 using the information I submit. I can opt out of marketing messages at any time.</span>}
         </label>
       </div>
-      <Button type="submit" disabled={walkthrough} className="mt-6 w-full bg-sky-400 text-slate-950 hover:bg-sky-300">{cta}</Button>
+      <Button type="submit" disabled={walkthrough} className="mt-5 min-h-11 w-full rounded-full bg-sky-400 text-slate-950 hover:bg-sky-300">{cta}<ArrowRight className="size-4" aria-hidden="true" /></Button>
       {walkthrough ? <noscript><p className="mt-3 text-sm text-slate-300">Enable JavaScript to use this form or <Link href="/contact" className="underline">contact BrunerDigital</Link>.</p></noscript> : null}
       <div data-lead-status role="status" className="mt-4 min-h-5 text-sm font-semibold text-emerald-300" />
     </form>

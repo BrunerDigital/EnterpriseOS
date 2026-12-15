@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { MarketingShell } from "@/components/marketing/marketing-shell";
+import { Button } from "@/components/ui/button";
 import { articles, editorialDate } from "@/lib/editorial";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -58,21 +60,21 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <MarketingShell>
       <main className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
-        <nav aria-label="Breadcrumb" className="text-sm text-slate-300">
-          <Link href="/resources" className="underline underline-offset-4">Resources</Link>
-          <span aria-hidden="true"> / </span>{article.category}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-slate-300">
+          <Link href="/resources" className="d360-page-parent">Resources</Link>
+          <span aria-hidden="true">/</span>{article.category}
         </nav>
         <article>
           <header className="border-b border-white/15 pb-8">
             <p className="mt-8 text-sm font-semibold text-emerald-300">
               {article.category} · By BrunerDigital · <time dateTime={publishedAt}>{articleDateFormat.format(new Date(publishedAt))}</time>
             </p>
-            <h1 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">{article.title}</h1>
+            <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.06] tracking-[-0.045em] sm:text-5xl lg:text-6xl">{article.title}</h1>
             <p className="mt-5 text-lg leading-8 text-slate-300">{article.description}</p>
           </header>
           {article.image && (
             <Image src={article.image.src} alt={article.image.alt} width={1200} height={628}
-              sizes="(max-width: 896px) 100vw, 848px" className="mt-8 h-auto w-full rounded-xl border border-white/15" />
+              sizes="(max-width: 896px) 100vw, 848px" className="mt-8 h-auto w-full rounded-2xl border border-sky-200/25" />
           )}
           {article.sections.map(section => (
             <section key={section.title} className="mt-10">
@@ -93,18 +95,20 @@ export default async function ArticlePage({ params }: Props) {
             </section>
           )}
         </article>
-        <aside className="mt-12 rounded-xl border border-emerald-300/20 bg-emerald-300/10 p-6">
+        <aside className="d360-overview-card glass-panel mt-12 p-panel">
           <h2 className="text-xl font-semibold">{productResource ? "Bring one workflow to a walkthrough." : "Make the next step clear."}</h2>
           <p className="mt-3 leading-7 text-slate-300">
             {productResource
               ? "See how Digital360 handles a sample workflow and discuss what your team would need for a private evaluation."
               : `Discuss a scoped ${article.service} engagement or explore the related BrunerDigital services. Digital360 software availability is documented separately.`}
           </p>
-          <div className="mt-4 flex flex-wrap gap-5">
-            {productResource
-              ? <Link href={walkthrough} className="font-semibold underline underline-offset-4">Request a walkthrough</Link>
-              : <Link href="/brunerdigital" className="font-semibold underline underline-offset-4">Explore the services</Link>}
-            <Link href="/launch-status" className="underline underline-offset-4">Software availability</Link>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Button asChild className="min-h-11 rounded-full bg-sky-400 text-slate-950 hover:bg-sky-300">
+              <Link href={productResource ? walkthrough : "/brunerdigital"}>
+                {productResource ? "Request a walkthrough" : "Explore the services"} <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+            <Link href="/launch-status" className="d360-inline-link">Software availability</Link>
           </div>
         </aside>
       </main>
