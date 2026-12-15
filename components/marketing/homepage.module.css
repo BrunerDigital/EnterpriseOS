@@ -1,6 +1,9 @@
 .hero,
 .workflowSection,
 .productSection,
+.sampleSection,
+.audiencesSection,
+.readinessSection,
 .walkthrough {
   padding: clamp(3rem, 6vw, 6rem) clamp(1rem, 3.5vw, 3rem);
 }
@@ -345,6 +348,133 @@
 .workflows li:nth-child(2n) .workflowIcon { border-color: #3969878a; background: #122d3d; color: #d5f7fe; }
 .workflowFootnote { margin-top: 1.35rem; color: #b1c8da; font-size: 0.875rem; }
 
+.sampleSection,
+.audiencesSection,
+.readinessSection {
+  border-bottom: 1px solid #81aeb32b;
+}
+
+.sampleSection {
+  scroll-margin-top: 5rem;
+  background: #08101e;
+}
+
+.editorialGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.editorialIntro > p:not(.sampleLabel) {
+  max-width: 49ch;
+  margin-top: 1rem;
+  color: #c9d6e5;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.sampleLabel {
+  width: fit-content;
+  margin-bottom: 1rem;
+  border: 1px solid #78b9ac75;
+  border-radius: 100vmax;
+  padding: 0.25rem 0.65rem;
+  color: #b4efdf;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.handoffList,
+.readinessList {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.handoffList li,
+.readinessList li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(0.7rem, 2vw, 1.2rem);
+  border: 1px solid #688ba35c;
+  border-radius: 1.05rem;
+  padding: clamp(0.9rem, 2vw, 1.45rem);
+  background-color: #102038;
+}
+
+.handoffList li .workflowIcon { font-weight: 700; }
+
+.handoffList h3,
+.audienceCard h3,
+.readinessList h3 {
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #eef7ff;
+}
+
+.handoffList li p,
+.audienceCard p,
+.readinessList li p {
+  max-width: 52ch;
+  margin-top: 0.3rem;
+  color: #c2d1e1;
+  line-height: 1.6;
+}
+
+.handoffList .inlineLink,
+.readinessList .inlineLink {
+  width: fit-content;
+  margin-top: 0.2rem;
+  font-size: 0.875rem;
+}
+
+.audiencesSection {
+  background: linear-gradient(150deg, #0e2331 2%, #0a1322 59%);
+}
+
+.audienceGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: clamp(1.25rem, 3vw, 2rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.audienceGrid li { grid-column: span 2; }
+.audienceGrid li:nth-last-child(-n+2) { grid-column: span 3; }
+
+.audienceCard {
+  display: grid;
+  height: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  border: 1px solid #688ba35c;
+  border-radius: 1.15rem;
+  padding: clamp(0.9rem, 2vw, 1.45rem);
+  background: #132439;
+  color: #a5e8f5;
+}
+
+.audienceCard > svg { margin-top: 0.25rem; }
+.audienceCard:hover { border-color: #a5e8f5; background: #1a344a; }
+
+.readinessSection {
+  background:
+    radial-gradient(ellipse at 0 35%, #143447 0%, transparent 51%),
+    #0a1423;
+}
+
+.readinessList li > svg { margin-top: 0.2rem; color: #9bf2dd; }
+.handoffList a:focus-visible,
+.audienceCard:focus-visible,
+.readinessList a:focus-visible { outline: 2px solid #a3e8f2; outline-offset: 3px; }
+
 .walkthrough {
   scroll-margin-top: 5rem;
   background:
@@ -456,6 +586,9 @@
   .headline { max-width: 16ch; }
   .heroVisual { justify-self: stretch; width: min(100%, 40rem); margin-inline: auto; }
   .productBand { grid-template-columns: minmax(0, 1fr); }
+  .audienceGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .audienceGrid li:nth-child(n) { grid-column: auto; }
+  .audienceGrid li:last-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 47rem) {
@@ -466,11 +599,13 @@
   .workflows li:last-child { grid-column: 1 / -1; }
   .workflows li:first-child .workflowCard { min-height: 14rem; }
   .workflowCard { min-height: 9rem; }
+  .editorialGrid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 37rem) {
   .workflows { grid-template-columns: minmax(0, 1fr); }
   .workflows li:nth-child(n) { grid-column: auto; grid-row: auto; }
+  .audienceGrid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 31rem) {

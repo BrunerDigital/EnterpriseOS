@@ -6,20 +6,15 @@ import {
   BarChart3,
   Bot,
   Building2,
-  CalendarClock,
   Check,
   ChevronDown,
-  CreditCard,
-  FileText,
   Home,
   Landmark,
   Layers3,
   MessageSquare,
   Palette,
   Play,
-  Rocket,
   Sparkles,
-  Star,
   Users,
   Workflow,
   Wrench
@@ -67,27 +62,31 @@ const agencyChecks = [
   "Advanced reporting & dashboards"
 ];
 
-const launchSteps = [
-  ["Onboard", "Guided setup and platform training."],
-  ["Configure", "Brand, team, workflows, and integrations."],
-  ["Import & Connect", "Bring in data and connect tools."],
-  ["Launch", "Go live when your workflow is ready."],
-  ["Scale", "Review what’s working and expand to more workflows."]
-];
-
 const launchMetrics = [
   ["Discover", "Map your current customer journey and tools"],
   ["Prioritize", "Choose the first workflow and agree its scope"],
   ["Verify", "Confirm availability before planning a rollout"]
 ];
 
-const replacementStack = [
-  { title: "CRM & pipeline", body: "Contacts, companies, opportunities, stages, notes, tags, and next steps.", icon: Users },
-  { title: "Conversations", body: "Email, SMS, missed-call, and social-style message workflows in one queue.", icon: MessageSquare },
-  { title: "Campaigns & funnels", body: "Lead forms, landing pages, email campaigns, and attribution paths.", icon: FileText },
-  { title: "Scheduling", body: "Calendar booking, appointments, reminders, and no-show recovery workflows.", icon: CalendarClock },
-  { title: "Reputation", body: "Review requests, response drafting, scorecards, and local proof loops.", icon: Star },
-  { title: "Billing & portals", body: "Invoices, subscriptions, client portal access, and white-label delivery.", icon: CreditCard }
+const sampleHandoffs = [
+  { title: "Capture the estimate request", body: "A prospect fills out a service landing-page form. The team needs their contact details, requested service, and the page or campaign that brought them in.", label: "Forms and funnels", href: "/features/funnel-builder" },
+  { title: "Give the inquiry an owner", body: "The office coordinator reviews the request, assigns an estimator, and records the unanswered questions so the next person has the context.", label: "CRM and pipeline", href: "/features/crm" },
+  { title: "Book the appointment", body: "The estimator offers a time, confirms the appointment, and updates the opportunity so the office can see that it was booked.", label: "Calendar and scheduling", href: "/features/calendar-scheduling" },
+  { title: "Review where leads move forward", body: "A manager reviews the source, booked appointment, and current pipeline stage to see where follow-up is working and where it stalls.", label: "Reporting", href: "/features/reporting" }
+];
+
+const audienceWorkflows = [
+  { title: "Agencies", body: "Start with one client intake. Decide what belongs in the client workspace, who owns each request, and what to show in the first client report.", href: "/resources/agency-client-onboarding", icon: Building2 },
+  { title: "Franchises and multi-location teams", body: "Try one routing rule for a location based on service area. Confirm who can see the inquiry locally and what leadership needs in a rollup.", href: "/solutions/franchises", icon: Landmark },
+  { title: "Home and local services", body: "Map the path from an estimate request to a booked appointment. Identify the owner of the follow-up and what should happen when a lead goes quiet.", href: "/solutions/local-service-businesses", icon: Home },
+  { title: "Consultants and coaches", body: "Start with a consultation request. Choose which questions help you qualify it and what the prospect receives before the first meeting.", href: "/solutions/consultants-coaches", icon: Users },
+  { title: "In-house marketing teams", body: "Follow one campaign’s handoff to sales. Agree on which source and pipeline stages both teams need to review.", href: "/solutions/marketing-teams", icon: Layers3 }
+];
+
+const rolloutChecklist = [
+  { title: "Confirm capability and scope", body: "Choose one workflow and a test account or location. Check the current status of each step before deciding what to pilot.", label: "View current availability", href: "/launch-status" },
+  { title: "Identify owners and access", body: "List who receives requests, who can view records, and who approves follow-up. Verify that access matches the roles you need.", label: "Review security and access", href: "/security" },
+  { title: "List tools and test data", body: "Note the forms, inboxes, calendars, and data sources you already use. Confirm which provider connections are needed, then plan a test with sample records.", label: "Read the data migration guide", href: "/resources/crm-migration-with-a-recovery-plan" }
 ];
 
 const objectionCards = [
@@ -195,8 +194,8 @@ export function PreLoginLanding() {
             <div className={styles.productCopy}>
               <h2 id="product-heading" className={styles.sectionTitle}>See the work behind every next step.</h2>
               <p>Follow a sample workspace from new inquiries and appointments through pipeline activity and reporting.</p>
-              <Link href="/onboarding" className={styles.inlineLink}>
-                Explore onboarding <ArrowRight className="size-4" aria-hidden="true" />
+              <Link href="#sample-workflow" className={styles.inlineLink}>
+                Read the sample workflow <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
             <div className={styles.productPreview}>
@@ -205,37 +204,47 @@ export function PreLoginLanding() {
           </div>
         </section>
 
-        <section className="border-b border-white/10 px-4 py-12 sm:px-6 lg:px-8">
+        <section id="sample-workflow" className={styles.sampleSection} aria-labelledby="sample-workflow-heading">
+          <div className={cn(styles.editorialGrid, "mx-auto max-w-7xl")}>
+            <div className={styles.editorialIntro}>
+              <p className={styles.sampleLabel}>Illustrative workflow</p>
+              <h2 id="sample-workflow-heading" className={styles.sectionTitle}>Follow a quote request from form to appointment.</h2>
+              <p>A service company needs to pass an inquiry from its website to the person who can book the job. Here’s what each person needs to hand off.</p>
+            </div>
+            <ol className={styles.handoffList} role="list">
+              {sampleHandoffs.map(({ title, body, label, href }, index) => (
+                <li key={href}>
+                  <span className={styles.workflowIcon} aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{body}</p>
+                    <Link href={href} className={styles.inlineLink}>{label} <ArrowRight className="size-4" aria-hidden="true" /></Link>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className={styles.audiencesSection} aria-labelledby="audience-workflow-heading">
           <div className="mx-auto max-w-7xl">
-            <div className="grid gap-8 lg:grid-cols-[0.76fr_1.24fr] lg:items-start">
+            <div className={styles.sectionHeader}>
               <div>
-                <h2 className="text-3xl font-semibold tracking-normal text-white md:text-4xl">Replace the messy stack with one operating layer.</h2>
-                <p className="mt-4 text-sm leading-6 text-slate-400 md:text-base">
-                  Digital360 is built for the handoffs that usually break: ads to forms, forms to follow-up, follow-up to appointments, appointments to pipeline, pipeline to proof.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {["CRM", "Inbox", "Calendar", "Funnels", "Reviews", "Reports", "Billing", "Portals", "AI"].map((item) => (
-                    <span key={item} className="glass-inset px-3 py-2 text-sm font-medium text-slate-300">{item}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                {replacementStack.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <article key={item.title} className="glass-panel p-panel">
-                      <div className="flex items-center gap-3">
-                        <span className="flex size-10 items-center justify-center rounded-md bg-blue-600/20 text-blue-300">
-                          <Icon className="size-5" />
-                        </span>
-                        <h3 className="font-semibold text-white">{item.title}</h3>
-                      </div>
-                      <p className="mt-3 text-sm leading-6 text-slate-400">{item.body}</p>
-                    </article>
-                  );
-                })}
+                <h2 id="audience-workflow-heading" className={styles.sectionTitle}>A starting workflow for your team.</h2>
+                <p>Choose the handoff closest to your day-to-day work to see what a rollout could cover.</p>
               </div>
             </div>
+            <ul className={styles.audienceGrid} role="list">
+              {audienceWorkflows.map(({ title, body, href, icon: Icon }) => (
+                <li key={href}>
+                  <Link href={href} className={styles.audienceCard}>
+                    <span className={styles.workflowIcon}><Icon className="size-5" aria-hidden="true" /></span>
+                    <div><h3>{title}</h3><p>{body}</p></div>
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -286,6 +295,27 @@ export function PreLoginLanding() {
           </div>
         </section>
 
+        <section className={styles.readinessSection} aria-labelledby="rollout-readiness-heading">
+          <div className={cn(styles.editorialGrid, "mx-auto max-w-7xl")}>
+            <div className={styles.editorialIntro}>
+              <h2 id="rollout-readiness-heading" className={styles.sectionTitle}>Know what needs to be ready.</h2>
+              <p>Digital360 is in an invite-only private launch. Before you choose a rollout date, confirm which capabilities are ready for the workflow you want to test.</p>
+            </div>
+            <ul className={styles.readinessList} role="list">
+              {rolloutChecklist.map(({ title, body, label, href }) => (
+                <li key={href}>
+                  <Check className="size-5 shrink-0" aria-hidden="true" />
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{body}</p>
+                    <Link href={href} className={styles.inlineLink}>{label} <ArrowRight className="size-4" aria-hidden="true" /></Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section id="demo" className={styles.walkthrough} aria-labelledby="walkthrough-heading">
           <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
             <div>
@@ -314,40 +344,6 @@ export function PreLoginLanding() {
               </div>
             </div>
             <LaunchDemoForm />
-          </div>
-        </section>
-
-        <section className="px-4 py-10 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-6 glass-panel p-panel md:grid-cols-[1fr_12rem] md:items-center">
-              <div>
-                <h2 className="text-center text-xl font-semibold text-white md:text-2xl">
-                  Ready to run <span className="text-blue-400">your</span> business on one connected platform?
-                </h2>
-                <p className="mt-2 text-center text-sm text-slate-400">From setup to scale, demo Digital360 in the workflows that matter most.</p>
-                <div className="mt-6 grid gap-layout sm:grid-cols-2 lg:grid-cols-5">
-                  {launchSteps.map(([title, body], index) => (
-                    <div key={title} className="relative">
-                      <div className="mb-3 flex items-center gap-2">
-                        <div className="flex size-8 items-center justify-center rounded-full border border-emerald-400/35 bg-emerald-400/10 text-emerald-300">
-                          {index === 3 ? <Rocket className="size-4" /> : <span className="text-xs font-semibold">{index + 1}</span>}
-                        </div>
-                        {index < launchSteps.length - 1 ? <div className="hidden h-px flex-1 bg-white/15 lg:block" /> : null}
-                      </div>
-                      <div className="text-sm font-semibold text-white">{title}</div>
-                      <p className="mt-1 text-xs leading-5 text-muted-foreground">{body}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="glass-inset p-card text-center">
-                <p className="text-sm text-slate-300">Start with a scoped conversation</p>
-                <div className="mt-2 text-2xl font-semibold text-emerald-300">Private access</div>
-                <Button asChild className={cn(styles.primaryAction, "mt-6 w-full")}>
-                  <Link href={demoHref}>Request a walkthrough</Link>
-                </Button>
-              </div>
-            </div>
           </div>
         </section>
 

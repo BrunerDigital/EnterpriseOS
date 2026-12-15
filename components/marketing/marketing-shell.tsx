@@ -112,9 +112,9 @@ export function MarketingShell({ children, home = false }: { children: React.Rea
 
 export function Footer() {
   const columns = [
-    { title: "Platform", links: [["Features", "/features"], ["Pricing", "/pricing"], ["Integrations", "/integrations"], ["Security", "/security"]] },
-    { title: "Solutions", links: [["Agencies", "/agency"], ["Local services", "/solutions/local-service-businesses"], ["Franchises", "/solutions/franchises"], ["Marketing teams", "/solutions/marketing-teams"]] },
-    { title: "Resources", links: [["Resources", "/resources"], ["Help center", "/help"], ["Comparison", "/comparison"], ["Use cases", "/use-cases"]] },
+    { title: "Platform", links: [["Features", "/features"], ["Pricing", "/pricing"], ["Migration guide", "/resources/crm-migration-with-a-recovery-plan"], ["Security", "/security"]] },
+    { title: "Solutions", links: [["Agency onboarding", "/resources/agency-client-onboarding"], ["Local services", "/solutions/local-service-businesses"], ["Franchises", "/solutions/franchises"], ["Marketing teams", "/solutions/marketing-teams"]] },
+    { title: "Resources", links: [["Resources", "/resources"], ["Customer help (log in)", "/help"], ["Comparison", "/comparison"], ["Use cases", "/use-cases"]] },
     { title: "Company", links: [["BrunerDigital services", "/brunerdigital"], ["Availability", "/launch-status"], ["Contact", "/contact"], ["Privacy", "/legal/privacy"], ["Terms", "/legal/terms"]] }
   ];
 
