@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CtaBand, CheckList, LinkArrow, MarketingShell, SectionHeader } from "@/components/marketing/marketing-shell";
 import { workflowExamples, type WorkflowExample } from "@/lib/landing-content";
+import styles from "./page-graphics.module.css";
 
 const solutions = [
   { href: "/solutions/local-service-businesses", label: "Local service businesses", description: "Connect new leads, booking, and follow-up.", icon: Building2 },
@@ -49,7 +50,10 @@ function Hero({ page }: { page: MarketingPage }) {
   const related = page.slug.startsWith("/features/") ? { href: "/features", label: "All features" }
     : page.slug.startsWith("/solutions/") ? { href: "/use-cases", label: "All solutions" }
     : null;
-  const OverviewIcon = featureGroups.find(group => group.items.some(item => `/features/${item.slug}` === page.slug))?.icon
+  const feature = featureGroups
+    .map(group => group.items.find(item => `/features/${item.slug}` === page.slug))
+    .find(Boolean);
+  const OverviewIcon = feature?.icon
     ?? solutions.find(item => item.href === page.slug)?.icon
     ?? PanelsTopLeft;
   const secondary = pageJumps[page.slug] ?? (workflowExamples[page.slug]
@@ -74,11 +78,9 @@ function Hero({ page }: { page: MarketingPage }) {
           </div>
         </div>
         <div className="d360-overview-card d360-hero-brief glass-panel p-panel">
-          <div className="flex items-center gap-3">
-            <span className="d360-icon-tile"><OverviewIcon className="size-5" aria-hidden="true" /></span>
-            <h2 className="text-2xl font-semibold tracking-tight text-white">{page.title}</h2>
-          </div>
-          <ul className="mt-5 grid gap-2">
+          <InteriorGraphic icon={OverviewIcon} tone={page.slug.startsWith("/solutions/") ? "mint" : "cyan"} />
+          <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">{page.title}</h2>
+          <ul className="mt-4 grid gap-2">
             {page.bullets.map(item => (
               <li key={item} className="d360-overview-item flex items-start gap-3 rounded-xl px-3 py-3 text-sm leading-6 text-slate-200">
                 <span className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" />
@@ -92,6 +94,15 @@ function Hero({ page }: { page: MarketingPage }) {
   );
 }
 
+function InteriorGraphic({ icon: Icon, tone }: { icon: typeof PanelsTopLeft; tone: "cyan" | "mint" }) {
+  return (
+    <div className={styles.graphic} data-tone={tone} aria-hidden="true">
+      <span className={styles.orbit} />
+      <span className={styles.emblem}><Icon /></span>
+    </div>
+  );
+}
+
 function SolutionIndex() {
   return (
     <section id="find-your-fit" className="d360-anchor mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8" aria-labelledby="solution-index-heading">
@@ -99,7 +110,7 @@ function SolutionIndex() {
       <ul className="d360-solution-grid mt-6 grid gap-3 sm:grid-cols-2">
         {solutions.map(({ href, label, description, icon: Icon }) => (
           <li key={href}>
-            <Link href={href} className="d360-solution-card d360-route-card flex h-full flex-col gap-5 rounded-2xl p-5 sm:p-6">
+            <Link href={href} className={`d360-solution-card d360-route-card flex h-full flex-col gap-5 rounded-2xl p-5 sm:p-6 ${styles.solutionCard}`}>
               <span className="flex items-center justify-between gap-3">
                 <span className="d360-icon-tile"><Icon className="size-5" aria-hidden="true" /></span>
                 <span className="d360-card-arrow"><ArrowUpRight className="size-4" aria-hidden="true" /></span>
@@ -173,11 +184,11 @@ function WorkflowExampleSection({ example }: { example: WorkflowExample }) {
             </Link>
           </div>
         </div>
-        <ol className="grid gap-3">
+        <ol className={styles.steps}>
           {example.steps.map((step, index) => (
-            <li key={step.title} className="d360-workflow-card glass-panel grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 p-inset" data-accent={index}>
-              <span className="d360-icon-tile font-semibold" aria-hidden="true">{index + 1}</span>
-              <div>
+            <li key={step.title} className={styles.step}>
+              <span className={styles.stepNumber} aria-hidden="true">{index + 1}</span>
+              <div className="d360-workflow-card glass-panel p-inset" data-accent={index}>
                 <h3 className="text-lg font-semibold">{step.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-300">{step.detail}</p>
               </div>
@@ -215,9 +226,9 @@ function SolutionPlanningSection() {
 
 function RolloutScopeSection() {
   const scope = [
-    { title: "Workspaces and teams", detail: "Bring the number of brands, clients, or locations you want to include and who needs access to each workspace." },
-    { title: "Data and connected tools", detail: "List the records you would move and the calendars, channels, and reporting systems you want to connect." },
-    { title: "Setup and ongoing ownership", detail: "Choose the first workflow, the people who will own it, and where you need implementation or training support." },
+    { title: "Workspaces and teams", detail: "Bring the number of brands, clients, or locations you want to include and who needs access to each workspace.", icon: Building2 },
+    { title: "Data and connected tools", detail: "List the records you would move and the calendars, channels, and reporting systems you want to connect.", icon: Workflow },
+    { title: "Setup and ongoing ownership", detail: "Choose the first workflow, the people who will own it, and where you need implementation or training support.", icon: Users },
   ];
 
   return (
@@ -225,8 +236,9 @@ function RolloutScopeSection() {
       <div className="mx-auto max-w-7xl">
         <SectionHeader title="What shapes your rollout quote" body="A scoping discussion starts with the work your team needs to do and the systems it already uses." />
         <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {scope.map(({ title, detail }, index) => (
+          {scope.map(({ title, detail, icon: Icon }, index) => (
             <article key={title} className="d360-workflow-card glass-panel p-panel" data-accent={index}>
+              <span className={`d360-icon-tile mb-4 ${styles.scopeIcon}`} aria-hidden="true"><Icon className="size-5" /></span>
               <h3 className="text-xl font-semibold">{title}</h3>
               <p className="mt-3 text-sm leading-6 text-slate-300">{detail}</p>
             </article>
@@ -554,7 +566,12 @@ function WalkthroughPreparation() {
   return (
     <section id="prepare-for-walkthrough" className="d360-anchor d360-workflow px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-6xl gap-7 lg:grid-cols-[.9fr_1.1fr]">
-        <SectionHeader title="Prepare for your walkthrough" body="Use one example from your team’s day-to-day work to make the conversation concrete." />
+        <div>
+          <SectionHeader title="Prepare for your walkthrough" body="Use one example from your team’s day-to-day work to make the conversation concrete." />
+          <div className="mt-5">
+            <InteriorGraphic icon={CalendarClock} tone="mint" />
+          </div>
+        </div>
         <div className="d360-overview-card glass-panel p-panel">
           <CheckList items={[
             "Pick the first step you want to improve, such as responding to inquiries, booking an estimate, or attributing a campaign.",

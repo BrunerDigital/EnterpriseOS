@@ -6,8 +6,10 @@ import {
   BarChart3,
   Bot,
   Building2,
+  CalendarCheck,
   Check,
   ChevronDown,
+  FileText,
   Home,
   Landmark,
   Layers3,
@@ -69,10 +71,10 @@ const launchMetrics = [
 ];
 
 const sampleHandoffs = [
-  { title: "Capture the estimate request", body: "A prospect fills out a service landing-page form. The team needs their contact details, requested service, and the page or campaign that brought them in.", label: "Forms and funnels", href: "/features/funnel-builder" },
-  { title: "Give the inquiry an owner", body: "The office coordinator reviews the request, assigns an estimator, and records the unanswered questions so the next person has the context.", label: "CRM and pipeline", href: "/features/crm" },
-  { title: "Book the appointment", body: "The estimator offers a time, confirms the appointment, and updates the opportunity so the office can see that it was booked.", label: "Calendar and scheduling", href: "/features/calendar-scheduling" },
-  { title: "Review where leads move forward", body: "A manager reviews the source, booked appointment, and current pipeline stage to see where follow-up is working and where it stalls.", label: "Reporting", href: "/features/reporting" }
+  { stage: "Inquiry", icon: FileText, title: "Capture the estimate request", body: "A prospect fills out a service landing-page form. The team needs their contact details, requested service, and the page or campaign that brought them in.", label: "Forms and funnels", href: "/features/funnel-builder" },
+  { stage: "Owner", icon: Users, title: "Give the inquiry an owner", body: "The office coordinator reviews the request, assigns an estimator, and records the unanswered questions so the next person has the context.", label: "CRM and pipeline", href: "/features/crm" },
+  { stage: "Booking", icon: CalendarCheck, title: "Book the appointment", body: "The estimator offers a time, confirms the appointment, and updates the opportunity so the office can see that it was booked.", label: "Calendar and scheduling", href: "/features/calendar-scheduling" },
+  { stage: "Review", icon: BarChart3, title: "Review where leads move forward", body: "A manager reviews the source, booked appointment, and current pipeline stage to see where follow-up is working and where it stalls.", label: "Reporting", href: "/features/reporting" }
 ];
 
 const audienceWorkflows = [
@@ -210,6 +212,16 @@ export function PreLoginLanding() {
               <p className={styles.sampleLabel}>Illustrative workflow</p>
               <h2 id="sample-workflow-heading" className={styles.sectionTitle}>Follow a quote request from form to appointment.</h2>
               <p>A service company needs to pass an inquiry from its website to the person who can book the job. Here’s what each person needs to hand off.</p>
+              <div className={styles.flowDiagram} aria-hidden="true">
+                <div className={styles.flowNodes}>
+                  {sampleHandoffs.map(({ stage, icon: Icon }) => (
+                    <div key={stage} className={styles.flowStage}>
+                      <span><Icon className="size-5" /></span>
+                      {stage}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
             <ol className={styles.handoffList} role="list">
               {sampleHandoffs.map(({ title, body, label, href }, index) => (

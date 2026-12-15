@@ -1,0 +1,193 @@
+.graphic {
+  --signal: 127 223 255;
+  --signal-secondary: 156 140 255;
+  position: relative;
+  display: grid;
+  min-height: clamp(7rem, 13vw, 10rem);
+  overflow: hidden;
+  isolation: isolate;
+  place-items: center;
+  border: 1px solid rgb(var(--signal) / .32);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 50% 66%, rgb(var(--signal) / .28), transparent 60%),
+    linear-gradient(118deg, #070d19 12%, #18284290 52%, #070d19 98%),
+    var(--d360-horizon-image) center 65% / cover no-repeat,
+    #0b1425;
+  pointer-events: none;
+}
+
+.graphic[data-tone="mint"] {
+  --signal: 126 242 204;
+  --signal-secondary: 110 160 253;
+}
+
+.graphic::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, rgb(var(--signal) / .1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--signal) / .1) 1px, transparent 1px);
+  background-size: 1.6rem 1.6rem;
+  background-position: center;
+  mask-image: radial-gradient(ellipse at center, #000 10%, transparent 80%);
+  content: "";
+}
+
+.orbit {
+  position: absolute;
+  inset: 28% 13%;
+  z-index: -1;
+  border: 1px solid rgb(var(--signal) / .55);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 .55rem rgb(var(--signal) / .11),
+    0 0 0 1rem rgb(var(--signal-secondary) / .10),
+    0 0 1.3rem rgb(var(--signal) / .21);
+  transform: rotate(-12deg);
+}
+
+.orbit::before,
+.orbit::after {
+  position: absolute;
+  top: 50%;
+  width: .4rem;
+  height: .4rem;
+  border-radius: 50%;
+  background: rgb(var(--signal));
+  box-shadow: 0 0 .75rem rgb(var(--signal));
+  content: "";
+}
+
+.orbit::before {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+
+.orbit::after {
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+.emblem {
+  position: relative;
+  display: grid;
+  width: clamp(3.2rem, 7vw, 5rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid rgb(var(--signal) / .78);
+  border-radius: clamp(.85rem, 2vw, 1.15rem);
+  background:
+    linear-gradient(143deg, rgb(var(--signal) / .24), #152b48 45%, #0a1728 100%),
+    #18324a;
+  color: #e6fbff;
+  box-shadow:
+    inset 0 1px 0 rgb(var(--signal) / .4),
+    0 .45rem 0 -.1rem #172a40,
+    0 0 2rem rgb(var(--signal) / .34),
+    0 .95rem 1.7rem #020812bd;
+  transform: translateY(-.15rem);
+}
+
+.emblem svg {
+  width: 45%;
+  height: 45%;
+  filter: drop-shadow(0 0 .35rem rgb(var(--signal) / .65));
+}
+
+.solutionCard {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.solutionCard::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at right top, #8ce6ff29, transparent 46%),
+    repeating-radial-gradient(ellipse at right top, transparent 0 9px, #a5dbfe24 10px, transparent 11px 18px);
+  mask-image: radial-gradient(ellipse at top right, #000, transparent 57%);
+  content: "";
+  pointer-events: none;
+}
+
+.scopeIcon {
+  background: linear-gradient(145deg, #79e7ff36, #0f2536 70%);
+  box-shadow: 0 0 1rem #77d9ff24;
+}
+
+.steps {
+  --marker-size: 2.5rem;
+  --marker-offset: .875rem;
+  --step-gap: .75rem;
+  display: grid;
+  align-content: start;
+  gap: var(--step-gap);
+  min-width: 0;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--marker-size) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(.6rem, 2vw, 1rem);
+}
+
+.step:not(:last-child)::before {
+  position: absolute;
+  inset-block: calc(var(--marker-offset) + var(--marker-size) / 2) calc(0px - var(--step-gap) - var(--marker-offset));
+  inset-inline-start: calc(var(--marker-size) / 2);
+  width: 1px;
+  background: linear-gradient(#7ee3f3b3, #576eaf78);
+  content: "";
+}
+
+.stepNumber {
+  position: relative;
+  display: grid;
+  width: var(--marker-size);
+  aspect-ratio: 1;
+  place-items: center;
+  margin-top: var(--marker-offset);
+  border: 1px solid #88e7f880;
+  border-radius: 50%;
+  background: radial-gradient(circle at top, #214a60, #132433 75%);
+  color: #d0f5ff;
+  font-weight: 650;
+  box-shadow: 0 0 .9rem #6dddff20;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .emblem::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 25%, rgb(var(--signal) / .32) 47%, transparent 70%);
+    content: "";
+    animation: reflect 780ms cubic-bezier(.25, .55, .4, 1) both;
+  }
+
+  .solutionCard::before {
+    opacity: .75;
+    transition: opacity 180ms ease;
+  }
+
+  .solutionCard:is(:hover, :focus-visible)::before {
+    opacity: 1;
+  }
+
+  @keyframes reflect {
+    from { transform: translateX(-115%); }
+    to { transform: translateX(115%); }
+  }
+}
+
+@media (forced-colors: active) {
+  .step:not(:last-child)::before {
+    border-inline-start: 1px solid GrayText;
+  }
+}
