@@ -118,7 +118,7 @@ export function PreLoginLanding() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg" className="bg-blue-600 text-white shadow-[0_0_32px_rgba(37,99,235,.34)] hover:bg-blue-500">
                   <Link href={demoHref}>
-                    Book a demo
+                    Request demo
                     <ArrowRight className="size-4" />
                   </Link>
                 </Button>
@@ -332,7 +332,7 @@ export function PreLoginLanding() {
                 <p className="text-sm text-slate-300">Start with a scoped conversation</p>
                 <div className="mt-2 text-2xl font-semibold text-emerald-300">Private access</div>
                 <Button asChild className="mt-6 w-full bg-blue-600 text-white hover:bg-blue-500">
-                  <Link href={demoHref}>Book a demo</Link>
+                  <Link href={demoHref}>Request demo</Link>
                 </Button>
               </div>
             </div>

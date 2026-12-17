@@ -59,7 +59,7 @@ export function MarketingShell({ children, home = false }: { children: React.Rea
           <div className="hidden items-center gap-3 lg:flex">
             <Button asChild className="h-10 rounded-md bg-blue-600 px-6 text-white shadow-[0_0_26px_rgba(37,99,235,.35)] hover:bg-blue-500">
               <Link href="/demo">
-                Book a demo
+                Request demo
                 <ArrowRight data-icon="inline-end" className="size-4" />
               </Link>
             </Button>
@@ -83,7 +83,7 @@ export function MarketingShell({ children, home = false }: { children: React.Rea
                 </div>
                 <Dialog.Description className="sr-only">Product pages and account access.</Dialog.Description>
                 <nav aria-label="Mobile navigation" className="mt-4 grid grid-cols-2 gap-2">
-                  {[...marketingNav, { label: "Book a demo", href: "/demo" }, { label: "Log in", href: "/login" }].map((item) => (
+                  {[...marketingNav, { label: "Request demo", href: "/demo" }, { label: "Log in", href: "/login" }].map((item) => (
                     <Dialog.Close key={item.href} asChild>
                       <Link href={item.href} aria-current={pathname === item.href ? "page" : undefined} className="d360-edge glass-inset flex min-h-14 items-center justify-between gap-2 px-3 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
                         {item.label}<ArrowRight className="size-4 shrink-0" aria-hidden="true" />
