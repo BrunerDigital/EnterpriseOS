@@ -12,7 +12,7 @@ import { DesktopWorkspaceSidebar, MobileWorkspaceMenu } from "@/components/app/w
 import type { AppSession } from "@/lib/auth/session";
 import { canAccessAdmin, canAccessBilling, clientRoles } from "@/lib/auth/roles";
 
-const adminOnlyRoutes = new Set(["/agency", "/white-label", "/launch", "/settings/config"]);
+const adminOnlyRoutes = new Set(["/agency", "/white-label", "/launch", "/settings/config", "/social", "/monitoring"]);
 const dockRoutes = ["/dashboard", "/crm/contacts", "/conversations", "/reporting"];
 const billingRoutes = new Set(["/payments", "/billing"]);
 const clientPreferredRoutes = new Set(["/dashboard", "/conversations", "/portal", "/reporting", "/help"]);

@@ -262,6 +262,68 @@ export const integrationConfigCatalog: IntegrationConfigDefinition[] = [
       optionalSecret("VERCEL_TOKEN", "API token")
     ],
     dataPoints: ["Deployments", "Domains", "Environment status", "Build status", "Preview URLs"]
+  },
+  {
+    provider: "facebook_pages",
+    name: "Facebook Pages",
+    category: "Operations",
+    description: "Connect a Facebook Page for text, link, and photo publishing and post analytics.",
+    fields: [
+      { name: "FACEBOOK_PAGE_ID", label: "Facebook Page ID", type: "text", required: true },
+      { name: "FACEBOOK_GRAPH_VERSION", label: "Graph API version", type: "text", placeholder: "v27.0", required: true },
+      requiredSecret("FACEBOOK_PAGE_TOKEN", "Page access token"),
+      { name: "FACEBOOK_PAGE_PUBLISHING", label: "Publishing", type: "select", options: [
+        { label: "Read only", value: "disabled" },
+        { label: "Allow approved publishing", value: "enabled" }
+      ] }
+    ],
+    dataPoints: ["Published posts", "Reactions", "Comments", "Shares"]
+  },
+  {
+    provider: "supabase_monitor",
+    name: "Supabase health",
+    category: "Infrastructure",
+    description: "Read health for a specific Supabase project using a Management API credential.",
+    fields: [
+      { name: "SUPABASE_MONITOR_PROJECT_REF", label: "Project reference", type: "text", required: true },
+      requiredSecret("SUPABASE_MANAGEMENT_TOKEN", "Management API read token")
+    ],
+    dataPoints: ["Database health", "Auth health", "API health", "Storage health"]
+  },
+  {
+    provider: "github",
+    name: "GitHub Actions",
+    category: "Infrastructure",
+    description: "Read build and deployment workflow runs for one repository.",
+    fields: [
+      { name: "GITHUB_REPOSITORY", label: "Repository", type: "text", placeholder: "owner/repository", required: true },
+      { name: "GITHUB_BRANCH", label: "Branch (optional)", type: "text", placeholder: "main" },
+      requiredSecret("GITHUB_ACTIONS_TOKEN", "Read-only Actions token")
+    ],
+    dataPoints: ["Workflow runs", "Run conclusions"]
+  },
+  {
+    provider: "sentry",
+    name: "Sentry",
+    category: "Infrastructure",
+    description: "Read recent unresolved errors for one application project.",
+    fields: [
+      { name: "SENTRY_ORG_SLUG", label: "Organization slug", type: "text", required: true },
+      { name: "SENTRY_PROJECT_SLUG", label: "Project slug", type: "text", required: true },
+      requiredSecret("SENTRY_READ_TOKEN", "Issue read token")
+    ],
+    dataPoints: ["Unresolved issues", "Event counts"]
+  },
+  {
+    provider: "uptimerobot",
+    name: "UptimeRobot",
+    category: "Infrastructure",
+    description: "Read health and 30-day availability for selected website and API monitors.",
+    fields: [
+      { name: "UPTIMEROBOT_MONITOR_IDS", label: "Monitor IDs", type: "text", placeholder: "123,456", required: true },
+      requiredSecret("UPTIMEROBOT_READ_TOKEN", "Read-only monitor key")
+    ],
+    dataPoints: ["Uptime", "Monitor status", "Response time"]
   }
 ];
 

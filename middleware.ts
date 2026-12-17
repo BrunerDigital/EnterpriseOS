@@ -30,6 +30,8 @@ const protectedRoutes = [
   "/reporting",
   "/reputation",
   "/settings",
+  "/social",
+  "/monitoring",
   "/team",
   "/white-label"
 ];
